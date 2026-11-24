@@ -53,6 +53,8 @@ export default function PaymentPage() {
     last_name?: string;
     payKey?: string;
   } | null>(null);
+  // ตรวจก่อนว่าร้านเปิดบัญชีรับเงินไว้ไหม — ถ้าไม่มีบัญชี Active จะไม่สร้าง QR
+  const [promptPayStatus, setPromptPayStatus] = useState<"loading" | "active" | "inactive">("loading");
 
   // ─── slip upload fallback ───────────────────────────────────────────────────
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -177,17 +179,24 @@ export default function PaymentPage() {
         const res = await fetch(`${API_URL}/api/promtpay?page=1&limit=10`, { credentials: "include" });
         const text = await res.text();
         let json;
-        try { json = JSON.parse(text); } catch { return; }
+        try { json = JSON.parse(text); } catch { setPromptPayStatus("inactive"); return; }
         const list = json?.data?.data || [];
         const active = list.find((item: any) => item.is_active === true);
-        if (active) setActivePromptPay({ first_name: active.first_name, last_name: active.last_name, payKey: active.payKey });
-      } catch {}
+        if (active) {
+          setActivePromptPay({ first_name: active.first_name, last_name: active.last_name, payKey: active.payKey });
+          setPromptPayStatus("active");
+        } else {
+          setPromptPayStatus("inactive");
+        }
+      } catch {
+        setPromptPayStatus("inactive");
+      }
     }
     fetchPromptPay();
   }, []);
 
   useEffect(() => {
-    if (!isReady) return;
+    if (!isReady || promptPayStatus !== "active") return;
     const cached = readCache();
     if (cached && isStillValid(cached.expiresAt)) {
       setQrCodeUrl(cached.qrCodeUrl);
@@ -200,7 +209,7 @@ export default function PaymentPage() {
     clearCache();
     generateQRCode();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isReady]);
+  }, [isReady, promptPayStatus]);
 
   useEffect(() => {
     if (!expiresAt) return;
@@ -270,6 +279,30 @@ export default function PaymentPage() {
       setIsProcessing(false);
     }
   };
+
+  // ร้านไม่ได้เปิดบัญชีรับเงิน → ไม่ให้เห็น QR / อัปโหลดสลิป
+  if (promptPayStatus !== "active") {
+    return (
+      <div className="relative min-h-screen bg-[#08090d] overflow-hidden">
+        <div className="absolute inset-0 bg-led-grid opacity-15 pointer-events-none" />
+        <div className="relative z-10 max-w-md mx-auto px-4 py-16 text-center">
+          {promptPayStatus === "loading" ? (
+            <p className="text-sm text-[#7A9AB8]">กำลังตรวจสอบช่องทางชำระเงิน…</p>
+          ) : (
+            <div className="rounded-2xl border border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.08)] p-6">
+              <h1 className="text-xl font-extrabold text-[#E8F0F8] mb-2">ร้านปิดรับชำระเงินชั่วคราว</h1>
+              <p className="text-sm text-[#A9C0D6] mb-5">ขออภัย ขณะนี้ยังไม่สามารถชำระเงินได้ กรุณาติดต่อร้านค้า หรือกลับมาใหม่ภายหลัง</p>
+              <Link href="/shoppingcart">
+                <button className="w-full rounded-xl px-4 py-3 font-semibold text-[#08090d] bg-gradient-to-r from-[#D4AF37] to-[#E8C040]">
+                  กลับไปที่ตะกร้า
+                </button>
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen bg-[#08090d] overflow-hidden">

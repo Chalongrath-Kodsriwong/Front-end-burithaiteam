@@ -40,6 +40,16 @@ export default function PaymentSummary({ addressId }: { addressId: number | null
 
     try {
       setLoading(true);
+
+      // ถ้าแอดมินยังไม่เปิดบัญชีรับเงิน (PromptPay Active) ห้ามสร้างออเดอร์ —
+      // ไม่งั้นลูกค้าจะได้ออเดอร์ค้างที่จ่ายเงินไม่ได้
+      const ppRes = await fetch(`${API_URL}/api/promtpay/active`, { credentials: "include" });
+      const ppJson = await ppRes.json().catch(() => null);
+      if (!ppRes.ok || !ppJson?.data?.payKey) {
+        alert("ขออภัย ร้านปิดรับชำระเงินชั่วคราว กรุณาติดต่อร้านค้า");
+        return;
+      }
+
       const res = await fetch(`${API_URL}/api/orders`, {
         method: "POST",
         credentials: "include",
