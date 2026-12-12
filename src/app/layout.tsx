@@ -5,6 +5,7 @@ import "./globals.css";
 
 import TopNavbar from "./components/Topnarbar";
 import Footer from "./components/Footer";
+import StickyHeader from "./components/store/StickyHeader";
 import { CartProvider } from "./context/CartContext"; // ✅ เพิ่มตรงนี้
 
 import GlobalAuthGuard from "./components/GlobalAuthChecker";
@@ -62,11 +63,11 @@ export default function RootLayout({
       <body className="antialiased bg-[#f3f5f8] text-slate-900">
         <CartProvider>
           <GlobalAuthGuard />
-          <header className="sticky top-0 z-[1000] bg-[#0b1424] text-white">
+          <StickyHeader>
             <Suspense fallback={<div className="h-[68px]" />}>
               <TopNavbar />
             </Suspense>
-          </header>
+          </StickyHeader>
           <main>{children}</main>
           <Footer />
         </CartProvider>
