@@ -149,7 +149,7 @@ export default function Home() {
               จำหน่ายโมดูล การ์ดควบคุม และอุปกรณ์จอ LED ของแท้ พร้อมออกแบบ ติดตั้ง และดูแลหลังการขาย
               สำหรับร้านค้า อาคาร และงานอีเวนต์
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="grid gap-3 sm:w-fit sm:grid-cols-2">
               <Link
                 href="/product"
                 className="btn-shine inline-flex h-[52px] items-center justify-center rounded-lg bg-[#f5b800] px-7 font-semibold text-[#0b1424] transition-colors hover:bg-[#e0a800]"
@@ -160,7 +160,13 @@ export default function Home() {
                 href="/contact"
                 className="inline-flex h-[52px] items-center justify-center rounded-lg border border-slate-500 px-7 font-semibold text-white transition-colors hover:border-white"
               >
-                ขอราคางานติดตั้งจอ
+                ติดต่องานติดตั้ง/เช่าจอ
+              </Link>
+              <Link
+                href="/design"
+                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-lg border border-[#f5b800]/60 px-7 font-semibold text-[#f5b800] transition-colors hover:border-[#f5b800] hover:bg-[#f5b800]/10 sm:col-span-2 sm:justify-self-center"
+              >
+                ออกแบบจอ LED <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-5 text-sm text-slate-400">
