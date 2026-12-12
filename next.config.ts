@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // ไม่บอกว่าใช้ Next.js (ลดข้อมูลให้คนที่สแกนหาช่องโหว่)
+  poweredByHeader: false,
   outputFileTracingRoot: path.join(__dirname),
 
   // Facebook/social crawlers get non-streamed HTML for OG tags
