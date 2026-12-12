@@ -7,6 +7,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 const BASE_GRID_ROWS = 12;
 const BASE_GRID_COLS = 8;
 const DESIGN_STORAGE_KEY = "design_simulator_v1";
+const MAX_FILL_SIDE = 60;
 
 type ProductImage = { url: string; type?: string };
 type ApiProduct = {
@@ -525,6 +526,9 @@ export default function DesignPage() {
     rows: BASE_GRID_ROWS,
     cols: BASE_GRID_COLS,
   });
+  const [sizeWidthM, setSizeWidthM] = useState("");
+  const [sizeHeightM, setSizeHeightM] = useState("");
+  const [sizeNote, setSizeNote] = useState("");
   const [zoomMode, setZoomMode] = useState<ZoomMode>("fit");
   const [switchingMode, setSwitchingMode] = useState<"safe" | "max">("safe");
   const [receiverMode, setReceiverMode] = useState<"general" | "camera" | "broadcast">("general");
@@ -742,6 +746,38 @@ export default function DesignPage() {
 
       return [...prev, { row, col, moduleId: targetModuleId }];
     });
+  };
+
+  const fillBySize = () => {
+    if (!selectedModule) return;
+    const widthM = parseFloat(sizeWidthM);
+    const heightM = parseFloat(sizeHeightM);
+    if (!(widthM > 0) || !(heightM > 0)) {
+      setSizeNote("ใส่ความกว้างและความสูงเป็นเมตร เช่น 3 และ 2");
+      return;
+    }
+    const panelW = selectedModule.widthMm ?? 320;
+    const panelH = selectedModule.heightMm ?? 160;
+    const cols = Math.max(1, Math.round((widthM * 1000) / panelW));
+    const rows = Math.max(1, Math.round((heightM * 1000) / panelH));
+    if (cols > MAX_FILL_SIDE || rows > MAX_FILL_SIDE) {
+      setSizeNote(
+        `ขนาดนี้ต้องใช้ ${cols} x ${rows} แผ่น ใหญ่เกินกว่าที่ตารางรองรับ กรุณาติดต่อเราเพื่อออกแบบโดยตรง`,
+      );
+      return;
+    }
+    const cells: PlacedCell[] = [];
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        cells.push({ row: r + 1, col: c + 1, moduleId: selectedModule.id });
+      }
+    }
+    setPlacedCells(cells);
+    const realW = ((cols * panelW) / 1000).toFixed(2);
+    const realH = ((rows * panelH) / 1000).toFixed(2);
+    setSizeNote(
+      `วางจอ ${cols} x ${rows} = ${cols * rows} แผ่น ขนาดจริง ${realW} x ${realH} ม. (ปัดให้ลงตัวกับขนาดแผ่นจอ)`,
+    );
   };
 
   const placementMap = useMemo(() => {
@@ -1089,6 +1125,56 @@ export default function DesignPage() {
                 </button>
               </div>
             </div>
+
+            <form
+              className="mb-4 rounded-sm border border-slate-200 bg-[#ffffff] p-3 text-sm"
+              onSubmit={(event) => {
+                event.preventDefault();
+                fillBySize();
+              }}
+            >
+              <p className="mb-2 font-semibold text-[#0f172a]">
+                รู้ขนาดจออยู่แล้ว? ใส่ขนาดแล้วให้ระบบวางแผ่นจอให้
+              </p>
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="flex flex-col gap-1 text-[#64748b]">
+                  กว้าง (ม.)
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    value={sizeWidthM}
+                    onChange={(event) => setSizeWidthM(event.target.value)}
+                    placeholder="เช่น 3"
+                    className="h-10 w-28 rounded-sm border border-slate-300 px-3 text-[#0f172a] outline-none focus:border-[#b45309]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-[#64748b]">
+                  สูง (ม.)
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    value={sizeHeightM}
+                    onChange={(event) => setSizeHeightM(event.target.value)}
+                    placeholder="เช่น 2"
+                    className="h-10 w-28 rounded-sm border border-slate-300 px-3 text-[#0f172a] outline-none focus:border-[#b45309]"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  disabled={!selectedModule}
+                  className="h-10 rounded-sm bg-[#0f172a] px-5 font-semibold text-white transition hover:bg-[#1e293b] disabled:opacity-50"
+                >
+                  วางจอตามขนาด
+                </button>
+              </div>
+              {sizeNote && (
+                <p className="mt-2 text-[#b45309]">{sizeNote}</p>
+              )}
+            </form>
 
             <div className="mb-4 flex flex-wrap items-center gap-3 rounded-sm border border-slate-200 bg-[#ffffff] p-3 text-sm text-[#64748b]">
               <span>
