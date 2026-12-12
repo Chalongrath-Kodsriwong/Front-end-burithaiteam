@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Camera, ChevronLeft, ChevronRight, Phone, X } from "lucide-react";
-import { AutoCarousel, CountUp, Marquee, Reveal } from "@/app/components/store/Motion";
+import { AutoCarousel, Marquee, Reveal } from "@/app/components/store/Motion";
 import { fetchWithTimeout } from "@/app/utils/fetchWithTimeout";
 import { isSellableProduct } from "@/app/utils/productVisibility";
 import ProductCard, { CardProduct, ProductCardSkeleton } from "@/app/components/store/ProductCard";
@@ -78,7 +78,6 @@ export default function Home() {
   const [categories, setCategories] = useState<FeaturedCategory[]>([]);
   const [projects, setProjects] = useState<AchievementItem[]>([]);
   const [banners, setBanners] = useState<string[]>([]);
-  const [productCount, setProductCount] = useState(0);
   const [slide, setSlide] = useState(0);
   const [lightbox, setLightbox] = useState<{ p: AchievementItem; i: number } | null>(null);
 
@@ -90,7 +89,6 @@ export default function Home() {
       .then((j) => {
         const rows: CardProduct[] = (Array.isArray(j?.data) ? j.data : []).filter(isSellableProduct);
         rows.sort((a, b) => b.id_products - a.id_products);
-        setProductCount(rows.length);
         setLatest(rows.slice(0, 8));
       })
       .catch(() => setLatest([]));
@@ -144,9 +142,6 @@ export default function Home() {
         <div className="hero-led pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:px-8 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div className="hero-in flex flex-col gap-6">
-            <div className="text-xs font-semibold tracking-[0.14em] text-[#f5b800] sm:text-[13px]">
-              LED DISPLAY · CONTROL SYSTEM · INSTALLATION
-            </div>
             <h1 className="text-[32px] font-bold leading-[1.25] tracking-tight sm:text-5xl sm:leading-[1.2]">
               อุปกรณ์และระบบจอ LED ครบวงจร จากทีมที่ทำงานจริงมากว่า 20 ปี
             </h1>
@@ -165,24 +160,16 @@ export default function Home() {
                 href="/contact"
                 className="inline-flex h-[52px] items-center justify-center rounded-lg border border-slate-500 px-7 font-semibold text-white transition-colors hover:border-white"
               >
-                ขอใบเสนอราคาโครงการ
+                ขอราคางานติดตั้งจอ
               </Link>
             </div>
-            <dl className="grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
-              {[
-                { n: 20, suf: "+", label: "ปีประสบการณ์" },
-                { n: productCount, suf: "", label: "รายการสินค้า" },
-                { n: brands.length, suf: "", label: "แบรนด์ระบบควบคุม" },
-              ].map((s) => (
-                <div key={s.label}>
-                  <dt className="sr-only">{s.label}</dt>
-                  <dd className="text-2xl font-bold text-[#f5b800] sm:text-3xl">
-                    <CountUp to={s.n} suffix={s.suf} />
-                  </dd>
-                  <div className="mt-0.5 text-xs text-slate-400 sm:text-sm">{s.label}</div>
-                </div>
-              ))}
-            </dl>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-5 text-sm text-slate-400">
+              <Phone className="h-4 w-4 text-[#f5b800]" />
+              สอบถามสเปกหรือราคา โทร
+              <a href="tel:+66873683548" className="font-semibold text-white hover:text-[#f5b800]">
+                087-368-3548
+              </a>
+            </p>
           </div>
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-800">
             {heroSlides.length > 0 ? (

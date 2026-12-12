@@ -179,7 +179,7 @@ export default function TopNavbar() {
       {/* แถบหมวดหมู่ */}
       {categories.length > 0 && (
         <div className="hidden border-t border-white/10 bg-[#111c30] md:block"><div className="mx-auto max-w-7xl px-8 py-2">
-          <ul className="flex flex-wrap gap-1.5 text-sm">
+          <ul className="flex flex-wrap justify-center gap-1.5 text-sm">
             <li>
               <Link
                 href="/product"
