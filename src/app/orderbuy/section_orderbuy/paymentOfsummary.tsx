@@ -83,24 +83,24 @@ export default function PaymentSummary({ addressId }: { addressId: number | null
   }
 
   return (
-    <div className="bg-[rgba(6,8,14,0.95)] border border-[rgba(0,207,255,0.1)] rounded-xl overflow-hidden">
+    <div className="bg-white/95 border border-slate-200 rounded-xl overflow-hidden">
       {/* Header */}
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-[rgba(0,207,255,0.08)]">
-        <span className="text-xs font-bold tracking-widest text-[#00CFFF] uppercase">สรุปยอดชำระ</span>
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-200">
+        <span className="text-xs font-bold tracking-widest text-[#b45309] uppercase">สรุปยอดชำระ</span>
       </div>
 
       <div className="px-4 py-4 space-y-2">
         <div className="flex justify-between items-center text-sm">
-          <span className="text-[#5A7A98]">รวมสินค้า</span>
-          <span className="text-[#C8D8E8]">฿{total.toLocaleString()}</span>
+          <span className="text-[#64748b]">รวมสินค้า</span>
+          <span className="text-[#0f172a]">฿{total.toLocaleString()}</span>
         </div>
         <div className="flex justify-between items-center text-sm">
-          <span className="text-[#5A7A98]">ค่าจัดส่ง</span>
-          <span className="text-[#00CFFF]">ฟรี</span>
+          <span className="text-[#64748b]">ค่าจัดส่ง</span>
+          <span className="text-[#b45309]">ฟรี</span>
         </div>
-        <div className="border-t border-[rgba(0,207,255,0.1)] pt-3 mt-1 flex justify-between items-center">
-          <span className="text-sm font-semibold text-[#7A9AB8]">ยอดสุทธิ</span>
-          <span className="text-2xl font-black text-[#D4AF37]">฿{grandTotal.toLocaleString()}</span>
+        <div className="border-t border-slate-200 pt-3 mt-1 flex justify-between items-center">
+          <span className="text-sm font-semibold text-[#475569]">ยอดสุทธิ</span>
+          <span className="text-2xl font-black text-[#b45309]">฿{grandTotal.toLocaleString()}</span>
         </div>
       </div>
 
@@ -110,7 +110,7 @@ export default function PaymentSummary({ addressId }: { addressId: number | null
           disabled={loading}
           className={`w-full py-3 rounded-lg text-sm font-bold transition-all duration-200 active:scale-[0.98] ${
             loading
-              ? "bg-[rgba(0,207,255,0.05)] text-[#5A7A98] cursor-not-allowed border border-[rgba(0,207,255,0.1)]"
+              ? "bg-slate-50 text-[#64748b] cursor-not-allowed border border-slate-200"
               : "btn-gold"
           }`}
         >

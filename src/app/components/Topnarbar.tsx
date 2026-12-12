@@ -3,36 +3,40 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Heart, Menu, ShoppingCart, X } from "lucide-react";
 import { fetchWithTimeout } from "@/app/utils/fetchWithTimeout";
+import { isSellableProduct } from "@/app/utils/productVisibility";
+import { useCart } from "@/app/context/CartContext";
 import NavUserMenu from "./navbar/NavUserMenu";
 import NavSearchBar from "./navbar/NavSearchBar";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
+const navItems = [
+  { label: "สินค้า", href: "/product" },
+  { label: "ออกแบบจอ LED", href: "/design" },
+  { label: "เกี่ยวกับเรา", href: "/about" },
+  { label: "ติดต่อ", href: "/contact" },
+];
+
 export default function TopNavbar() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeCategory = pathname.startsWith("/product") ? searchParams.get("category") : null;
+  const { cartItems } = useCart();
+  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [categories, setCategories] = useState<string[]>([]);
 
-  const navItems = [
-    { label: "หน้าแรก", href: "/" },
-    { label: "เกี่ยวกับเรา", href: "/about" },
-    { label: "ติดต่อ", href: "/contact" },
-    { label: "สินค้า", href: "/product" },
-    { label: "ออกแบบ", href: "/design" },
-  ];
-
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   const checkLogin = async () => {
     try {
-      const res = await fetchWithTimeout(`${API_BASE_URL}/api/carts`, {
-        credentials: "include",
-      });
+      const res = await fetchWithTimeout(`${API_BASE_URL}/api/carts`, { credentials: "include" });
       setIsLoggedIn(res.status === 200);
     } catch {
       setIsLoggedIn(false);
@@ -42,17 +46,13 @@ export default function TopNavbar() {
   useEffect(() => {
     const name = localStorage.getItem("username");
     if (name) setUsername(name);
-  }, []);
-
-  useEffect(() => {
     checkLogin();
   }, []);
 
   useEffect(() => {
     function handleLoginSuccess() {
       setTimeout(() => {
-        const name = localStorage.getItem("username");
-        setUsername(name || null);
+        setUsername(localStorage.getItem("username") || null);
         checkLogin();
       }, 50);
     }
@@ -60,101 +60,105 @@ export default function TopNavbar() {
     return () => window.removeEventListener("login-success", handleLoginSuccess);
   }, []);
 
+  // หมวดหมู่จริงจากสินค้าที่ขายอยู่ — ใช้ทำแถบหมวดใต้หัวเว็บ
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetchWithTimeout(`${API_BASE_URL}/api/products`);
+        const json = await res.json();
+        const data = Array.isArray(json.data) ? json.data.filter(isSellableProduct) : [];
+        const unique: string[] = Array.from(
+          new Set(data.filter((p: any) => p.category?.name).map((p: any) => String(p.category.name)))
+        );
+        setCategories(unique);
+      } catch {
+        /* ไม่มีแถบหมวดก็ยังใช้เว็บได้ */
+      }
+    })();
+  }, []);
+
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    function handleClickOutsideMobile(e: MouseEvent) {
-      if (
-        e.target instanceof HTMLElement &&
-        !e.target.closest(".mobile-menu-area") &&
-        !e.target.closest(".mobile-nav-dropdown")
-      ) {
-        setIsMobileMenuOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutsideMobile);
-    return () => document.removeEventListener("mousedown", handleClickOutsideMobile);
-  }, []);
+    document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
+
+  const iconBtn =
+    "relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-900 hover:bg-slate-100 transition-colors";
 
   return (
-    <nav className="bg-transparent">
-      <div className="w-full flex items-center justify-between gap-2 p-3 md:p-4">
-        {/* LEFT LOGO */}
-        <Link href="/" className="min-w-0 flex items-center space-x-2 sm:space-x-3 rtl:space-x-reverse">
+    <nav aria-label="เมนูหลัก">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:gap-8 md:px-8">
+        <button
+          type="button"
+          onClick={() => setIsMobileMenuOpen(true)}
+          className={`${iconBtn} -ml-2 xl:hidden`}
+          aria-label="เปิดเมนู"
+          aria-expanded={isMobileMenuOpen}
+        >
+          <Menu className="h-6 w-6" />
+        </button>
+
+        <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Image
             src="/image/logo_black-removebg-preview.png"
-            alt="Logo"
-            width={70}
-            height={70}
-            className="h-9 sm:h-14 md:h-[70px] w-auto"
+            alt=""
+            width={44}
+            height={44}
+            className="h-9 w-auto md:h-11"
             priority
           />
-          <span className="self-center max-w-[130px] sm:max-w-none text-xs sm:text-xl md:text-2xl font-semibold text-yellow-500 whitespace-nowrap truncate">
-            BuriThaiTeam
-          </span>
+          <span className="text-lg font-bold tracking-tight text-slate-900 md:text-xl">BuriThaiTeam</span>
         </Link>
 
-        {/* CENTER NAV ITEMS */}
-        <div className="hidden md:flex flex-1 justify-center">
-          <ul className="font-medium flex flex-row items-center space-x-8">
-            {navItems.map(({ label, href }) => (
-              <li key={href} className="relative group">
-                <Link
-                  href={href}
-                  aria-current={isActive(href) ? "page" : undefined}
-                  className="relative z-10 text-yellow-500 px-2 py-1 transition-all duration-300
-                    group-hover:text-[rgb(255,215,0)]
-                    group-hover:[text-shadow:0_0_6px_rgb(255,215,0),0_0_12px_rgb(255,215,0),0_0_20px_rgb(212,175,55)]"
-                >
-                  {label}
-                </Link>
-                <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <span className="w-[45px] h-[35px] rounded-full bg-[rgba(212,175,55,0.25)] scale-0 opacity-0
-                    group-hover:scale-150 group-hover:opacity-100 transition-all duration-500
-                    group-hover:[box-shadow:0_0_10px_rgba(212,175,55,0.4),0_0_20px_rgba(212,175,55,0.3)]" />
-                </span>
-              </li>
-            ))}
-          </ul>
+        <ul className="hidden items-center gap-7 text-[15px] font-medium xl:flex">
+          {navItems.map(({ label, href }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={isActive(href) ? "page" : undefined}
+                className={`whitespace-nowrap py-2 transition-colors ${
+                  isActive(href) ? "text-[#b45309]" : "text-slate-900 hover:text-[#b45309]"
+                }`}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden flex-1 md:block">
+          <NavSearchBar />
         </div>
 
-        {/* RIGHT: mobile hamburger + user menu / login */}
-        <div className="shrink-0 flex items-center gap-2 sm:gap-4">
-          {/* Mobile hamburger */}
-          <div className="relative md:hidden mobile-menu-area">
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-md border bg-gray-800 text-yellow-500 transition-all duration-300 ease-out hover:bg-gray-900 hover:text-[rgb(255,215,0)] ${
-                isMobileMenuOpen ? "border-[rgb(255,215,0)] shadow-[0_0_10px_rgba(255,215,0,0.18)]" : "border-gray-600"
-              }`}
-              aria-label="Toggle navigation menu"
-              aria-expanded={isMobileMenuOpen}
-            >
-              <svg
-                className={`h-5 w-5 transition-all duration-300 ease-out ${isMobileMenuOpen ? "rotate-90 scale-95" : "rotate-0 scale-100"}`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d={isMobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 7h16M4 12h16M4 17h16"}
-                />
-              </svg>
-            </button>
-          </div>
+        <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <Link href="/wishlist" className={`${iconBtn} hidden sm:inline-flex`} aria-label="รายการโปรด">
+            <Heart className="h-[22px] w-[22px]" strokeWidth={1.8} />
+          </Link>
+          <Link
+            href="/shoppingcart"
+            className={iconBtn}
+            aria-label={totalItems > 0 ? `ตะกร้าสินค้า ${totalItems} ชิ้น` : "ตะกร้าสินค้า"}
+          >
+            <ShoppingCart className="h-[22px] w-[22px]" strokeWidth={1.8} />
+            {totalItems > 0 && (
+              <span className="absolute right-1 top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#0b1424] px-1 text-[11px] font-semibold text-white">
+                {totalItems}
+              </span>
+            )}
+          </Link>
 
-          {/* Login button or user menu */}
           {!isLoggedIn ? (
-            <Link href="/login">
-              <button className="block bg-[rgb(212,175,55)] py-1.5 px-2.5 text-xs sm:text-base sm:py-2 sm:px-4 text-black rounded-md transition-all duration-300 hover:scale-105 hover:bg-[rgb(255,215,0)] hover:[box-shadow:0_0_10px_rgb(255,215,0),0_0_20px_rgb(255,215,0)]">
-                เข้าสู่ระบบ
-              </button>
+            <Link
+              href="/login"
+              className="ml-2 hidden h-11 items-center whitespace-nowrap rounded-lg border border-slate-900 px-4 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 sm:inline-flex"
+            >
+              เข้าสู่ระบบ
             </Link>
           ) : (
             <NavUserMenu
@@ -167,25 +171,74 @@ export default function TopNavbar() {
         </div>
       </div>
 
-      {/* MOBILE NAV ITEMS */}
-      <div
-        className={`mobile-nav-dropdown md:hidden w-full px-3 overflow-hidden transition-all duration-500 ease-out ${
-          isMobileMenuOpen ? "max-h-72 opacity-100 pb-2 translate-y-0" : "max-h-0 opacity-0 pb-0 -translate-y-2 pointer-events-none"
-        }`}
-      >
-        <div className="rounded-lg border border-gray-700 bg-gray-900/95 shadow-lg backdrop-blur-sm">
-          <div className={`transition-all duration-500 ease-out ${isMobileMenuOpen ? "opacity-100 translate-y-0 scale-100" : "opacity-0 -translate-y-2 scale-95"}`}>
-            <ul className="py-1">
-              {navItems.map(({ label, href }) => (
-                <li key={`mobile-${href}`}>
+      {/* ค้นหาบนมือถือ */}
+      <div className="px-4 pb-3 md:hidden">
+        <NavSearchBar />
+      </div>
+
+      {/* แถบหมวดหมู่ */}
+      {categories.length > 0 && (
+        <div className="mx-auto hidden max-w-7xl px-8 pb-2.5 md:block">
+          <ul className="flex flex-wrap gap-1.5 text-sm">
+            <li>
+              <Link
+                href="/product"
+                className={`inline-block rounded-full px-3 py-1.5 transition-colors ${
+                  pathname === "/product" && !activeCategory
+                    ? "bg-slate-100 font-medium text-slate-900"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                ทั้งหมด
+              </Link>
+            </li>
+            {categories.map((cat) => (
+              <li key={cat}>
+                <Link
+                  href={`/product?category=${encodeURIComponent(cat)}`}
+                  className={`inline-block rounded-full px-3 py-1.5 transition-colors ${
+                    activeCategory === cat
+                      ? "bg-slate-100 font-medium text-slate-900"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
+                >
+                  {cat}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* เมนูมือถือ (ลิ้นชักซ้าย) */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-[1100] xl:hidden" role="dialog" aria-modal="true" aria-label="เมนู">
+          <button
+            type="button"
+            className="absolute inset-0 bg-slate-900/40"
+            aria-label="ปิดเมนู"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+          <div className="absolute inset-y-0 left-0 flex w-[84%] max-w-[340px] flex-col overflow-y-auto bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+              <span className="text-lg font-bold">เมนู</span>
+              <button type="button" className={iconBtn} aria-label="ปิดเมนู" onClick={() => setIsMobileMenuOpen(false)}>
+                <X className="h-6 w-6" />
+              </button>
+            </div>
+            <ul className="py-2">
+              {[
+                { label: "หน้าแรก", href: "/" },
+                ...navItems,
+                { label: "รายการโปรด", href: "/wishlist" },
+                { label: "ตรวจสอบคำสั่งซื้อ", href: "/check_order" },
+              ].map(({ label, href }) => (
+                <li key={href}>
                   <Link
                     href={href}
-                    onClick={() => setIsMobileMenuOpen(false)}
                     aria-current={isActive(href) ? "page" : undefined}
-                    className={`block px-4 py-2.5 text-sm font-medium transition-colors duration-300 ${
-                      isActive(href)
-                        ? "bg-[rgb(212,175,55)] text-black"
-                        : "text-yellow-500 hover:bg-gray-800 hover:text-[rgb(255,215,0)]"
+                    className={`block px-5 py-3 text-base ${
+                      isActive(href) ? "bg-slate-50 font-semibold text-[#b45309]" : "text-slate-900"
                     }`}
                   >
                     {label}
@@ -193,12 +246,35 @@ export default function TopNavbar() {
                 </li>
               ))}
             </ul>
+            {categories.length > 0 && (
+              <div className="border-t border-slate-200 px-5 py-4">
+                <div className="mb-2 text-sm font-semibold text-slate-500">หมวดหมู่สินค้า</div>
+                <div className="flex flex-wrap gap-2">
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat}
+                      href={`/product?category=${encodeURIComponent(cat)}`}
+                      className="rounded-full border border-slate-200 px-3 py-1.5 text-sm text-slate-700"
+                    >
+                      {cat}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+            {!isLoggedIn && (
+              <div className="mt-auto border-t border-slate-200 p-4">
+                <Link
+                  href="/login"
+                  className="flex h-12 items-center justify-center rounded-lg bg-[#0b1424] font-semibold text-white"
+                >
+                  เข้าสู่ระบบ / สมัครสมาชิก
+                </Link>
+              </div>
+            )}
           </div>
         </div>
-      </div>
-
-      {/* SEARCH BAR */}
-      <NavSearchBar />
+      )}
     </nav>
   );
 }

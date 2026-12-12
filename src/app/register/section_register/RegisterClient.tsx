@@ -7,13 +7,13 @@ import { useRouter } from "next/navigation";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
 const inputClass = (hasError: boolean) =>
-  `w-full px-3 py-2.5 rounded-lg text-sm text-[#E8F0F8] bg-[rgba(0,207,255,0.05)] border ${
+  `w-full px-3 py-2.5 rounded-lg text-sm text-[#0f172a] bg-slate-50 border ${
     hasError
       ? "border-red-500 focus:border-red-400"
-      : "border-[rgba(0,207,255,0.2)] focus:border-[rgba(0,207,255,0.6)]"
-  } outline-none transition-colors duration-200 placeholder:text-[#3A5A78]`;
+      : "border-slate-200 focus:border-slate-400"
+  } outline-none transition-colors duration-200 placeholder:text-[#94a3b8]`;
 
-const labelClass = "block mb-1.5 text-xs font-bold tracking-widest text-[#5A7A98] uppercase";
+const labelClass = "block mb-1.5 text-xs font-bold tracking-widest text-[#64748b] uppercase";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -96,7 +96,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <section className="relative min-h-[calc(100vh-80px)] flex items-center justify-center bg-[#08090d] overflow-hidden py-12 px-4">
+    <section className="relative min-h-[calc(100vh-80px)] flex items-center justify-center bg-[#ffffff] overflow-hidden py-12 px-4">
       {/* LED grid background */}
       <div className="absolute inset-0 bg-led-grid opacity-15 pointer-events-none" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full pointer-events-none glow-orb-cyan opacity-25" />
@@ -104,21 +104,21 @@ export default function RegisterPage() {
       {/* Success Popup */}
       {successPopup && (
         <div className="fixed inset-0 bg-black/70 flex justify-center items-center z-50 px-4">
-          <div className="bg-[rgba(6,8,14,0.98)] border border-[rgba(0,207,255,0.25)] rounded-2xl p-6 w-80 max-w-[92vw] text-center shadow-[0_0_40px_rgba(0,207,255,0.1)]">
-            <div className="w-12 h-12 rounded-full bg-[rgba(0,207,255,0.1)] border border-[rgba(0,207,255,0.3)] flex items-center justify-center mx-auto mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-[#00CFFF]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="bg-white/95 border border-slate-200 rounded-2xl p-6 w-80 max-w-[92vw] text-center">
+            <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center mx-auto mb-4">
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-[#b45309]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-lg font-black text-[#E8F0F8] mb-2">สมัครสมาชิกสำเร็จ!</h2>
-            <p className="text-[#7A9AB8] text-sm mb-5">กรุณาตรวจสอบอีเมลของคุณเพื่อทำการ Verify ก่อนเข้าสู่ระบบ</p>
+            <h2 className="text-lg font-black text-[#0f172a] mb-2">สมัครสมาชิกสำเร็จ!</h2>
+            <p className="text-[#475569] text-sm mb-5">กรุณาตรวจสอบอีเมลของคุณเพื่อทำการ Verify ก่อนเข้าสู่ระบบ</p>
             <a href="https://mail.google.com" className="block w-full py-2.5 btn-gold text-sm font-bold mb-3 rounded-lg">
               ไปที่ Gmail
             </a>
             <div className="flex items-center gap-2 my-3">
-              <div className="flex-grow h-px bg-[rgba(0,207,255,0.1)]" />
-              <span className="text-[10px] text-[#3A5A78] tracking-widest">VERIFIED</span>
-              <div className="flex-grow h-px bg-[rgba(0,207,255,0.1)]" />
+              <div className="flex-grow h-px bg-slate-100" />
+              <span className="text-[10px] text-[#94a3b8] tracking-widest">VERIFIED</span>
+              <div className="flex-grow h-px bg-slate-100" />
             </div>
             <button
               onClick={() => router.push(`/login?redirect=${redirectUrl}`)}
@@ -134,16 +134,16 @@ export default function RegisterPage() {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00CFFF] animate-pulse shadow-[0_0_6px_rgba(0,207,255,0.9)]" />
-            <span className="text-[10px] font-bold tracking-[0.2em] text-[#00CFFF]/70 uppercase">BuriThaiTeam Store</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0b1424] animate-pulse" />
+            <span className="text-[10px] font-bold tracking-[0.2em] text-[#b45309]/70 uppercase">BuriThaiTeam Store</span>
           </div>
-          <h1 className="text-3xl font-black text-[#E8F0F8]">Sign Up</h1>
-          <p className="text-sm text-[#5A7A98] mt-1">สร้างบัญชีใหม่</p>
+          <h1 className="text-3xl font-black text-[#0f172a]">Sign Up</h1>
+          <p className="text-sm text-[#64748b] mt-1">สร้างบัญชีใหม่</p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="bg-[rgba(6,8,14,0.95)] border border-[rgba(0,207,255,0.15)] rounded-xl p-6 shadow-[0_0_40px_rgba(0,207,255,0.06)]"
+          className="bg-white/95 border border-slate-200 rounded-xl p-6"
         >
           {/* First Name */}
           <div className="mb-4">
@@ -214,7 +214,7 @@ export default function RegisterPage() {
                   />
                   <span
                     className={`text-xs capitalize transition-colors ${
-                      formData.gender === g ? "text-[#E8C040] font-semibold" : "text-[#7A9AB8]"
+                      formData.gender === g ? "text-[#b45309] font-semibold" : "text-[#475569]"
                     }`}
                   >
                     {g}
@@ -232,9 +232,9 @@ export default function RegisterPage() {
               checked={formData.terms} onChange={handleChange}
               className={`led-check mt-0.5 ${errors.terms && submitted ? "is-error" : ""}`}
             />
-            <label htmlFor="terms" className="text-xs text-[#5A7A98] leading-relaxed cursor-pointer">
+            <label htmlFor="terms" className="text-xs text-[#64748b] leading-relaxed cursor-pointer">
               I agree with the{" "}
-              <a href="#" className="text-[#00CFFF] hover:underline">terms and conditions</a>
+              <a href="#" className="text-[#b45309] hover:underline">terms and conditions</a>
             </label>
           </div>
           {errors.terms && submitted && <p className="text-red-400 text-xs mb-3">{errors.terms}</p>}
@@ -245,9 +245,9 @@ export default function RegisterPage() {
           </button>
 
           <div className="flex items-center gap-3 mb-4">
-            <div className="flex-grow h-px bg-[rgba(0,207,255,0.1)]" />
-            <span className="text-[10px] text-[#3A5A78] tracking-widest uppercase whitespace-nowrap">Already have an account?</span>
-            <div className="flex-grow h-px bg-[rgba(0,207,255,0.1)]" />
+            <div className="flex-grow h-px bg-slate-100" />
+            <span className="text-[10px] text-[#94a3b8] tracking-widest uppercase whitespace-nowrap">Already have an account?</span>
+            <div className="flex-grow h-px bg-slate-100" />
           </div>
 
           <Link href={`/login?redirect=${encodeURIComponent(redirectUrl)}`}>

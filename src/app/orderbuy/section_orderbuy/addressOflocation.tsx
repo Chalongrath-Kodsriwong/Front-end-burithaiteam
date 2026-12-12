@@ -32,15 +32,15 @@ function formatAddress(addr: any) {
   const parts = [addr.amphoe, addr.district].filter(Boolean);
   return (
     <div className="leading-relaxed">
-      <p className="font-semibold text-[#E8F0F8]">{addr.label}</p>
-      <p className="text-[#C8D8E8] text-sm mt-0.5">{addr.address_text}</p>
+      <p className="font-semibold text-[#0f172a]">{addr.label}</p>
+      <p className="text-[#0f172a] text-sm mt-0.5">{addr.address_text}</p>
       {parts.length > 0 && (
-        <p className="text-[#5A7A98] text-xs mt-0.5">{parts.join(" › ")}</p>
+        <p className="text-[#64748b] text-xs mt-0.5">{parts.join(" › ")}</p>
       )}
-      <p className="text-[#5A7A98] text-xs">
+      <p className="text-[#64748b] text-xs">
         {addr.province} {addr.postal_code}
       </p>
-      <p className="mt-1 text-xs text-[#00CFFF]">โทร: {addr.phone}</p>
+      <p className="mt-1 text-xs text-[#b45309]">โทร: {addr.phone}</p>
     </div>
   );
 }
@@ -48,7 +48,7 @@ function formatAddress(addr: any) {
 function Overlay({ children }: { children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-start justify-center z-[999] px-4 pt-36 pb-4">
-      <div className="bg-[rgba(4,5,10,0.99)] border border-[rgba(0,207,255,0.2)] rounded-2xl shadow-[0_0_40px_rgba(0,207,255,0.1)] w-full max-w-sm overflow-y-auto max-h-[85vh]">
+      <div className="bg-[rgba(4,5,10,0.99)] border border-slate-200 rounded-2xl w-full max-w-sm overflow-y-auto max-h-[85vh]">
         {children}
       </div>
     </div>
@@ -193,17 +193,17 @@ export default function AddressLocation({ onAddressSelect }: any) {
   }
 
   return (
-    <div className="bg-[rgba(6,8,14,0.95)] border border-[rgba(0,207,255,0.1)] rounded-xl overflow-hidden">
+    <div className="bg-white/95 border border-slate-200 rounded-xl overflow-hidden">
       {/* Section header */}
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-[rgba(0,207,255,0.08)]">
-        <span className="text-xs font-bold tracking-widest text-[#00CFFF] uppercase">ที่อยู่จัดส่ง</span>
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-200">
+        <span className="text-xs font-bold tracking-widest text-[#b45309] uppercase">ที่อยู่จัดส่ง</span>
       </div>
 
       <div className="px-4 py-4">
         {addresses.length === 0 ? (
           <div className="text-center py-6">
             <div className="text-4xl mb-3">📦</div>
-            <p className="text-[#5A7A98] mb-4 text-sm">ยังไม่มีที่อยู่จัดส่ง</p>
+            <p className="text-[#64748b] mb-4 text-sm">ยังไม่มีที่อยู่จัดส่ง</p>
             <button
               onClick={() => setShowAddPopup(true)}
               className="btn-gold text-sm px-6 py-2.5"
@@ -216,7 +216,7 @@ export default function AddressLocation({ onAddressSelect }: any) {
             <div className="mb-4">{formatAddress(addresses.find((a) => a.id_address === selectedId))}</div>
             <div className="flex gap-2 flex-wrap">
               <button
-                className="px-4 py-2 text-sm border border-[rgba(0,207,255,0.3)] text-[#00CFFF] rounded-lg hover:bg-[rgba(0,207,255,0.08)] transition-all duration-200 active:scale-95"
+                className="px-4 py-2 text-sm border border-slate-300 text-[#b45309] rounded-lg hover:bg-slate-100 transition-all duration-200 active:scale-95"
                 onClick={() => setShowPopup(true)}
               >
                 เปลี่ยนที่อยู่
@@ -236,37 +236,37 @@ export default function AddressLocation({ onAddressSelect }: any) {
       {showPopup && (
         <Overlay>
           <div className="p-5">
-            <h3 className="text-base font-bold mb-4 text-[#E8F0F8]">เลือกที่อยู่จัดส่ง</h3>
+            <h3 className="text-base font-bold mb-4 text-[#0f172a]">เลือกที่อยู่จัดส่ง</h3>
             <div className="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
               {addresses.map((addr) => (
                 <div
                   key={addr.id_address}
                   className={`border rounded-xl p-3 cursor-pointer transition-all ${
                     selectedId === addr.id_address
-                      ? "border-[#00CFFF] bg-[rgba(0,207,255,0.06)]"
-                      : "border-[rgba(0,207,255,0.15)] hover:border-[rgba(0,207,255,0.35)]"
+                      ? "border-[#0b1424] bg-slate-50"
+                      : "border-slate-200 hover:border-slate-300"
                   }`}
                   onClick={() => setSelectedId(addr.id_address)}
                 >
                   <div className="flex items-start gap-3">
                     <div className={`mt-1 w-4 h-4 shrink-0 rounded-full border-2 flex items-center justify-center transition-all ${
-                      selectedId === addr.id_address ? "border-[#00CFFF]" : "border-[rgba(0,207,255,0.3)]"
+                      selectedId === addr.id_address ? "border-[#0b1424]" : "border-slate-300"
                     }`}>
                       {selectedId === addr.id_address && (
-                        <div className="w-2 h-2 rounded-full bg-[#00CFFF]" />
+                        <div className="w-2 h-2 rounded-full bg-[#0b1424]" />
                       )}
                     </div>
                     <div className="flex-1">{formatAddress(addr)}</div>
                   </div>
                   <div className="flex gap-2 mt-2 ml-7">
                     <button
-                      className="text-xs px-3 py-1 rounded-lg border border-[rgba(212,175,55,0.3)] text-[#D4AF37] hover:bg-[rgba(212,175,55,0.08)] transition-all active:scale-95"
+                      className="text-xs px-3 py-1 rounded-lg border border-amber-300 text-[#b45309] hover:bg-amber-50 transition-all active:scale-95"
                       onClick={(e) => { e.stopPropagation(); openEditPopup(addr); }}
                     >
                       แก้ไข
                     </button>
                     <button
-                      className="text-xs px-3 py-1 rounded-lg border border-[rgba(255,80,80,0.3)] text-[#FF6060] hover:bg-[rgba(255,80,80,0.06)] transition-all active:scale-95"
+                      className="text-xs px-3 py-1 rounded-lg border border-[rgba(255,80,80,0.3)] text-[#b91c1c] hover:bg-[rgba(255,80,80,0.06)] transition-all active:scale-95"
                       onClick={(e) => { e.stopPropagation(); handleDelete(addr.id_address); }}
                     >
                       ลบ
@@ -275,9 +275,9 @@ export default function AddressLocation({ onAddressSelect }: any) {
                 </div>
               ))}
             </div>
-            <div className="flex gap-2 justify-end mt-5 pt-4 border-t border-[rgba(0,207,255,0.08)]">
+            <div className="flex gap-2 justify-end mt-5 pt-4 border-t border-slate-200">
               <button
-                className="px-4 py-2 rounded-lg text-sm text-[#5A7A98] border border-[rgba(0,207,255,0.15)] hover:border-[rgba(0,207,255,0.3)] transition-all active:scale-95"
+                className="px-4 py-2 rounded-lg text-sm text-[#64748b] border border-slate-200 hover:border-slate-300 transition-all active:scale-95"
                 onClick={() => setShowPopup(false)}
               >
                 ยกเลิก
@@ -302,18 +302,18 @@ export default function AddressLocation({ onAddressSelect }: any) {
         <Overlay>
           <div className="p-5">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-base font-bold text-[#E8F0F8]">เพิ่มที่อยู่ใหม่</h3>
+              <h3 className="text-base font-bold text-[#0f172a]">เพิ่มที่อยู่ใหม่</h3>
               <button
-                className="text-[#5A7A98] hover:text-[#E8F0F8] text-2xl leading-none transition-colors"
+                className="text-[#64748b] hover:text-[#0f172a] text-2xl leading-none transition-colors"
                 onClick={() => setShowAddPopup(false)}
               >
                 ×
               </button>
             </div>
             <ThaiAddressInput value={newAddress} onChange={setNewAddress} db={db} />
-            <div className="flex gap-2 justify-end mt-6 pt-4 border-t border-[rgba(0,207,255,0.08)]">
+            <div className="flex gap-2 justify-end mt-6 pt-4 border-t border-slate-200">
               <button
-                className="px-4 py-2 rounded-lg text-sm text-[#5A7A98] border border-[rgba(0,207,255,0.15)] hover:border-[rgba(0,207,255,0.3)] transition-all active:scale-95"
+                className="px-4 py-2 rounded-lg text-sm text-[#64748b] border border-slate-200 hover:border-slate-300 transition-all active:scale-95"
                 onClick={() => { setNewAddress(EMPTY_FIELDS); setShowAddPopup(false); }}
               >
                 ยกเลิก
@@ -334,18 +334,18 @@ export default function AddressLocation({ onAddressSelect }: any) {
         <Overlay>
           <div className="p-5">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-base font-bold text-[#E8F0F8]">แก้ไขที่อยู่</h3>
+              <h3 className="text-base font-bold text-[#0f172a]">แก้ไขที่อยู่</h3>
               <button
-                className="text-[#5A7A98] hover:text-[#E8F0F8] text-2xl leading-none transition-colors"
+                className="text-[#64748b] hover:text-[#0f172a] text-2xl leading-none transition-colors"
                 onClick={() => setShowEditPopup(false)}
               >
                 ×
               </button>
             </div>
             <ThaiAddressInput value={editAddress} onChange={setEditAddress} db={db} />
-            <div className="flex gap-2 justify-end mt-6 pt-4 border-t border-[rgba(0,207,255,0.08)]">
+            <div className="flex gap-2 justify-end mt-6 pt-4 border-t border-slate-200">
               <button
-                className="px-4 py-2 rounded-lg text-sm text-[#5A7A98] border border-[rgba(0,207,255,0.15)] hover:border-[rgba(0,207,255,0.3)] transition-all active:scale-95"
+                className="px-4 py-2 rounded-lg text-sm text-[#64748b] border border-slate-200 hover:border-slate-300 transition-all active:scale-95"
                 onClick={() => setShowEditPopup(false)}
               >
                 ยกเลิก

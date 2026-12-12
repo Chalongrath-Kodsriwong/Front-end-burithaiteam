@@ -283,17 +283,17 @@ export default function PaymentPage() {
   // ร้านไม่ได้เปิดบัญชีรับเงิน → ไม่ให้เห็น QR / อัปโหลดสลิป
   if (promptPayStatus !== "active") {
     return (
-      <div className="relative min-h-screen bg-[#08090d] overflow-hidden">
+      <div className="relative min-h-screen bg-[#ffffff] overflow-hidden">
         <div className="absolute inset-0 bg-led-grid opacity-15 pointer-events-none" />
         <div className="relative z-10 max-w-md mx-auto px-4 py-16 text-center">
           {promptPayStatus === "loading" ? (
-            <p className="text-sm text-[#7A9AB8]">กำลังตรวจสอบช่องทางชำระเงิน…</p>
+            <p className="text-sm text-[#475569]">กำลังตรวจสอบช่องทางชำระเงิน…</p>
           ) : (
             <div className="rounded-2xl border border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.08)] p-6">
-              <h1 className="text-xl font-extrabold text-[#E8F0F8] mb-2">ร้านปิดรับชำระเงินชั่วคราว</h1>
-              <p className="text-sm text-[#A9C0D6] mb-5">ขออภัย ขณะนี้ยังไม่สามารถชำระเงินได้ กรุณาติดต่อร้านค้า หรือกลับมาใหม่ภายหลัง</p>
+              <h1 className="text-xl font-extrabold text-[#0f172a] mb-2">ร้านปิดรับชำระเงินชั่วคราว</h1>
+              <p className="text-sm text-[#334155] mb-5">ขออภัย ขณะนี้ยังไม่สามารถชำระเงินได้ กรุณาติดต่อร้านค้า หรือกลับมาใหม่ภายหลัง</p>
               <Link href="/shoppingcart">
-                <button className="w-full rounded-xl px-4 py-3 font-semibold text-[#08090d] bg-gradient-to-r from-[#D4AF37] to-[#E8C040]">
+                <button className="w-full rounded-xl px-4 py-3 font-semibold text-[#0b1424] bg-[#f5b800] hover:bg-[#e0a800]">
                   กลับไปที่ตะกร้า
                 </button>
               </Link>
@@ -305,25 +305,25 @@ export default function PaymentPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#08090d] overflow-hidden">
+    <div className="relative min-h-screen bg-[#ffffff] overflow-hidden">
       {/* LED grid background ให้เข้าธีมเดียวกับหน้าอื่น */}
       <div className="absolute inset-0 bg-led-grid opacity-15 pointer-events-none" />
 
       <div className="relative z-10 max-w-md mx-auto px-4 py-6">
         <div className="text-center mb-4">
           <div className="inline-flex items-center gap-2 mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00CFFF] animate-pulse shadow-[0_0_6px_rgba(0,207,255,0.9)]" />
-            <span className="text-[10px] font-bold tracking-[0.2em] text-[#00CFFF]/70 uppercase">BuriThaiTeam Store</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0b1424] animate-pulse" />
+            <span className="text-[10px] font-bold tracking-[0.2em] text-[#b45309]/70 uppercase">BuriThaiTeam Store</span>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#E8F0F8]">ชำระเงิน</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#0f172a]">ชำระเงิน</h1>
         </div>
 
         {errorText && (
-          <div className="mt-4 rounded-xl border border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.1)] p-3 text-sm text-[#FCA5A5]">{errorText}</div>
+          <div className="mt-4 rounded-xl border border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.1)] p-3 text-sm text-[#b91c1c]">{errorText}</div>
         )}
 
         {/* Card: QR + PromptPay info */}
-        <div className="mt-4 rounded-2xl border border-[rgba(0,207,255,0.15)] bg-[#0d0f14] shadow-sm overflow-hidden">
+        <div className="mt-4 rounded-2xl border border-slate-200 bg-[#f8fafc] shadow-sm overflow-hidden">
           <div className="relative px-4 py-3 bg-gradient-to-r from-[#213660] to-[#213660]">
             <div className="flex items-center justify-center">
               <div className="flex items-center gap-3">
@@ -337,7 +337,7 @@ export default function PaymentPage() {
           </div>
 
           <div className="p-4">
-            {loading && <div className="text-center text-sm text-[#7A9AB8] py-10">กำลังสร้าง QR Code…</div>}
+            {loading && <div className="text-center text-sm text-[#475569] py-10">กำลังสร้าง QR Code…</div>}
 
             {!loading && qrCodeUrl && (
               <div className="text-center">
@@ -352,28 +352,28 @@ export default function PaymentPage() {
                   </div>
                 </div>
 
-                <p className="mt-3 text-xs text-[#5A7A98]">เปิดแอปธนาคาร → สแกน QR → ตรวจสอบยอดก่อนกดยืนยัน</p>
+                <p className="mt-3 text-xs text-[#64748b]">เปิดแอปธนาคาร → สแกน QR → ตรวจสอบยอดก่อนกดยืนยัน</p>
 
                 <div className="mt-4 space-y-2 mb-4">
                   <p className="text-xl font-bold text-sky-800">แสกน QR เพื่อโอนเข้าบัญชี</p>
                   {activePromptPay ? (
                     <>
-                      <p className="text-[17px] font-bold text-[#7A9AB8]">ชื่อ: {activePromptPay.first_name} {activePromptPay.last_name}</p>
-                      <p className="text-[17px] font-bold text-[#7A9AB8]">บัญชี: {formatPayKey(activePromptPay.payKey || "")}</p>
+                      <p className="text-[17px] font-bold text-[#475569]">ชื่อ: {activePromptPay.first_name} {activePromptPay.last_name}</p>
+                      <p className="text-[17px] font-bold text-[#475569]">บัญชี: {formatPayKey(activePromptPay.payKey || "")}</p>
                     </>
                   ) : (
-                    <p className="text-sm text-gray-400">กำลังโหลดข้อมูลบัญชี...</p>
+                    <p className="text-sm text-slate-500">กำลังโหลดข้อมูลบัญชี...</p>
                   )}
                 </div>
 
-                {isExpired && <div className="mt-3 text-sm text-[#FCA5A5]">QR นี้หมดอายุแล้ว กรุณากด "สร้าง QR ใหม่"</div>}
+                {isExpired && <div className="mt-3 text-sm text-[#b91c1c]">QR นี้หมดอายุแล้ว กรุณากด "สร้าง QR ใหม่"</div>}
 
                 {expiresAt && (
                   <div className="mt-2 text-center">
                     {paymentId && (
-                      <div className="text-[13px] font-semibold text-gray-400 break-all">หมายเลขการชำระเงิน: {paymentId}</div>
+                      <div className="text-[13px] font-semibold text-slate-500 break-all">หมายเลขการชำระเงิน: {paymentId}</div>
                     )}
-                    <div className={`mt-2 text-lg font-extrabold ${isExpired ? "text-[#FCA5A5]" : "text-[#6EE7B7]"}`}>
+                    <div className={`mt-2 text-lg font-extrabold ${isExpired ? "text-[#b91c1c]" : "text-[#15803d]"}`}>
                       {isExpired ? "หมดอายุแล้ว" : `เหลือเวลา ${remainingText}`}
                     </div>
                   </div>
@@ -387,30 +387,30 @@ export default function PaymentPage() {
         {!isExpired && paymentId && (
           <div className="mt-5">
             {pollStatus === "waiting" && (
-              <div className="rounded-xl border border-[rgba(0,207,255,0.25)] bg-[rgba(0,207,255,0.06)] px-4 py-4 text-center">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-center">
                 <div className="flex items-center justify-center gap-2 mb-1">
-                  <svg className="animate-spin h-5 w-5 text-[#00CFFF]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <svg className="animate-spin h-5 w-5 text-[#b45309]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                   </svg>
-                  <span className="text-sm font-semibold text-[#E8F0F8]">รอการตรวจสอบการชำระเงิน...</span>
+                  <span className="text-sm font-semibold text-[#0f172a]">รอการตรวจสอบการชำระเงิน...</span>
                 </div>
-                <p className="text-xs text-[#7A9AB8]">โอนแล้วกดปุ่มด้านล่างเพื่ออัปโหลดสลิป ระบบจะยืนยันกับธนาคารให้ทันที</p>
+                <p className="text-xs text-[#475569]">โอนแล้วกดปุ่มด้านล่างเพื่ออัปโหลดสลิป ระบบจะยืนยันกับธนาคารให้ทันที</p>
               </div>
             )}
             {pollStatus === "confirmed" && (
               <div className="rounded-xl border border-[rgba(16,185,129,0.35)] bg-[rgba(16,185,129,0.08)] px-4 py-4 text-center">
                 <div className="flex items-center justify-center gap-2 mb-1">
-                  <svg className="h-6 w-6 text-[#34D399]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <svg className="h-6 w-6 text-[#15803d]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/>
                   </svg>
-                  <span className="text-sm font-bold text-[#6EE7B7]">ยืนยันการชำระเงินสำเร็จ!</span>
+                  <span className="text-sm font-bold text-[#15803d]">ยืนยันการชำระเงินสำเร็จ!</span>
                 </div>
-                <p className="text-xs text-[#34D399]">กำลังพาคุณไปหน้าตรวจสอบออเดอร์...</p>
+                <p className="text-xs text-[#15803d]">กำลังพาคุณไปหน้าตรวจสอบออเดอร์...</p>
               </div>
             )}
             {pollStatus === "redirecting" && (
-              <div className="rounded-xl border border-[rgba(16,185,129,0.35)] bg-[rgba(16,185,129,0.08)] px-4 py-4 text-center text-sm font-semibold text-[#6EE7B7]">
+              <div className="rounded-xl border border-[rgba(16,185,129,0.35)] bg-[rgba(16,185,129,0.08)] px-4 py-4 text-center text-sm font-semibold text-[#15803d]">
                 กำลังโหลด...
               </div>
             )}
@@ -434,12 +434,12 @@ export default function PaymentPage() {
           <div className="mt-4">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="w-full rounded-xl px-4 py-3.5 font-bold text-[#08090d] bg-gradient-to-r from-[#D4AF37] to-[#E8C040] shadow-[0_0_20px_rgba(212,175,55,0.25)] hover:shadow-[0_0_28px_rgba(212,175,55,0.4)] transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+              className="w-full rounded-xl px-4 py-3.5 font-bold text-[#0b1424] bg-[#f5b800] hover:bg-[#e0a800] transition-all active:scale-[0.98] flex items-center justify-center gap-2"
             >
               <FolderUp size={20} />
               โอนแล้ว? อัปโหลดสลิปที่นี่
             </button>
-            <p className="mt-2 text-center text-[11px] text-[#5A7A98]">
+            <p className="mt-2 text-center text-[11px] text-[#64748b]">
               ระบบจะตรวจสอบกับธนาคารและยืนยันให้อัตโนมัติภายในไม่กี่วินาที
             </p>
           </div>
@@ -448,7 +448,7 @@ export default function PaymentPage() {
         {/* ─── Popup: QR expired ─────────────────────────────────────────────── */}
         {isPopupOpen && (
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-            <div className="mx-4 w-full max-w-md bg-[#0d0f14] border border-[rgba(0,207,255,0.15)] text-[#E8F0F8] p-4 sm:p-6 rounded-xl shadow-xl">
+            <div className="mx-4 w-full max-w-md bg-[#f8fafc] border border-slate-200 text-[#0f172a] p-4 sm:p-6 rounded-xl shadow-xl">
               <h2 className="text-base sm:text-xl font-semibold mb-4 break-words">{popupMessage}</h2>
               <div className="flex flex-col-reverse sm:flex-row justify-center gap-2 sm:gap-4">
                 <Link href="/shoppingcart">
@@ -470,7 +470,7 @@ export default function PaymentPage() {
         {/* ─── Modal: อัปโหลดสลิป (fallback) ────────────────────────────────── */}
         {isModalOpen && (
           <div className="fixed inset-0 flex items-center justify-center z-40 bg-black bg-opacity-50">
-            <div className="mx-4 w-full max-w-md bg-[#0d0f14] border border-[rgba(0,207,255,0.15)] text-[#E8F0F8] p-4 sm:p-6 rounded-xl shadow-xl">
+            <div className="mx-4 w-full max-w-md bg-[#f8fafc] border border-slate-200 text-[#0f172a] p-4 sm:p-6 rounded-xl shadow-xl">
               <h2 className="text-lg sm:text-xl font-semibold mb-4">อัปโหลดสลิป</h2>
               {uploadError && <div className="text-red-500 text-sm mb-4 break-words">{uploadError}</div>}
               <div className="relative w-full">
@@ -478,9 +478,9 @@ export default function PaymentPage() {
                   type="file"
                   onChange={handleFileChange}
                   accept="image/*"
-                  className="mb-4 border-2 border-[rgba(0,207,255,0.25)] rounded-lg p-2 pr-10 w-full text-sm text-[#A9C0D6] hover:bg-[rgba(0,207,255,0.08)] cursor-pointer"
+                  className="mb-4 border-2 border-slate-200 rounded-lg p-2 pr-10 w-full text-sm text-[#334155] hover:bg-slate-100 cursor-pointer"
                 />
-                <FolderUp className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A7A98] pointer-events-none" size={20} />
+                <FolderUp className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748b] pointer-events-none" size={20} />
               </div>
               {uploading ? (
                 <div className="text-sm">กำลังอัปโหลด...</div>
@@ -505,14 +505,14 @@ export default function PaymentPage() {
         {/* ─── Processing overlay ─────────────────────────────────────────────── */}
         {isProcessing && (
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-            <div className="mx-4 w-full max-w-sm bg-[#0d0f14] border border-[rgba(0,207,255,0.15)] text-[#E8F0F8] p-4 sm:p-6 rounded-xl shadow-xl">
+            <div className="mx-4 w-full max-w-sm bg-[#f8fafc] border border-slate-200 text-[#0f172a] p-4 sm:p-6 rounded-xl shadow-xl">
               <h2 className="text-lg sm:text-xl font-semibold mb-3">กำลังประมวลผล...</h2>
               <p className="text-sm sm:text-base leading-relaxed">กำลังอัปโหลดสลิปและตรวจสอบข้อมูล กรุณารอสักครู่</p>
             </div>
           </div>
         )}
 
-        <p className="text-center text-[11px] text-gray-400 mt-5">* เวลานับถอยหลังอ้างอิงจาก expires_at ที่ได้จาก Back-end</p>
+        <p className="text-center text-[11px] text-slate-500 mt-5">* เวลานับถอยหลังอ้างอิงจาก expires_at ที่ได้จาก Back-end</p>
       </div>
     </div>
   );

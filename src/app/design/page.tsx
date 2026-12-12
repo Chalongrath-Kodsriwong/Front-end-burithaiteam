@@ -408,21 +408,21 @@ function CatalogCarousel({
   };
 
   return (
-    <section className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0d0f14] p-4 shadow-sm">
+    <section className="rounded-sm border border-slate-200 bg-[#f8fafc] p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="text-base font-bold text-[#E8F0F8]">{title}</h3>
+        <h3 className="text-base font-bold text-[#0f172a]">{title}</h3>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => scrollByAmount("left")}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-[rgba(0,207,255,0.2)] bg-[#0a0c10] text-[#00CFFF] transition hover:border-[rgba(0,207,255,0.5)] hover:shadow-[0_0_6px_rgba(0,207,255,0.2)]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-slate-200 bg-[#ffffff] text-[#b45309] transition hover:border-slate-300"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={() => scrollByAmount("right")}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-[rgba(0,207,255,0.2)] bg-[#0a0c10] text-[#00CFFF] transition hover:border-[rgba(0,207,255,0.5)] hover:shadow-[0_0_6px_rgba(0,207,255,0.2)]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-slate-200 bg-[#ffffff] text-[#b45309] transition hover:border-slate-300"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -436,7 +436,7 @@ function CatalogCarousel({
         className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.length === 0 ? (
-          <div className="rounded-sm border border-dashed border-[rgba(0,207,255,0.2)] px-4 py-6 text-sm text-[#445566]">
+          <div className="rounded-sm border border-dashed border-slate-200 px-4 py-6 text-sm text-[#94a3b8]">
             ยังไม่มีข้อมูลในหมวดนี้
           </div>
         ) : (
@@ -458,12 +458,12 @@ function CatalogCarousel({
                 }}
                 className={`min-w-[150px] max-w-[150px] rounded-sm border p-3 text-left transition ${
                   isSelected
-                    ? "border-[#00CFFF] bg-[rgba(0,207,255,0.08)] shadow-[0_0_12px_rgba(0,207,255,0.2)]"
-                    : "border-[rgba(0,207,255,0.12)] bg-[#0a0c10] hover:border-[rgba(0,207,255,0.35)]"
+                    ? "border-[#0b1424] bg-slate-100"
+                    : "border-slate-200 bg-[#ffffff] hover:border-slate-300"
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <div className="mb-3 aspect-[4/3] overflow-hidden rounded-sm bg-[#060810] border border-[rgba(0,207,255,0.06)]">
+                <div className="mb-3 aspect-[4/3] overflow-hidden rounded-sm bg-[#ffffff] border border-slate-200">
                   <img
                     src={item.image}
                     alt={item.name}
@@ -474,11 +474,11 @@ function CatalogCarousel({
                   />
                 </div>
                 <div className="space-y-1">
-                  <p className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-[#C8D8E8]">
+                  <p className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-[#0f172a]">
                     {item.name}
                   </p>
-                  <p className="text-xs text-[#445566]">{item.brand}</p>
-                  <p className="text-sm font-bold text-[#D4AF37]">
+                  <p className="text-xs text-[#94a3b8]">{item.brand}</p>
+                  <p className="text-sm font-bold text-[#b45309]">
                     {formatBaht(item.price)}
                   </p>
                 </div>
@@ -1055,26 +1055,26 @@ export default function DesignPage() {
   }, [isZoomedView]);
 
   return (
-    <div className="min-h-screen bg-[#08090d] px-4 py-6 text-[#E8F0F8] sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#ffffff] px-4 py-6 text-[#0f172a] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <div>
-          <h1 className="text-2xl font-black sm:text-3xl text-[#E8F0F8]">
+          <h1 className="text-2xl font-black sm:text-3xl text-[#0f172a]">
             LED Design Simulator
           </h1>
-          <p className="mt-2 max-w-3xl text-sm text-[#7A9AB8] sm:text-base">
+          <p className="mt-2 max-w-3xl text-sm text-[#475569] sm:text-base">
             เลือกรุ่นจอทางขวา แล้วคลิกหรือกดลากบนตารางเพื่อจำลองการติดตั้ง
             ระบบจะคำนวณจำนวนอุปกรณ์ที่ต้องใช้และราคารวมให้อัตโนมัติในเวอร์ชันแรกนี้
           </p>
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(340px,0.95fr)]">
-          <section className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0d0f14] p-4 shadow-sm sm:p-5">
+          <section className="rounded-sm border border-slate-200 bg-[#f8fafc] p-4 shadow-sm sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold text-[#00CFFF]">
+                <p className="text-sm font-semibold text-[#b45309]">
                   Grid Canvas
                 </p>
-                <h2 className="text-lg font-bold sm:text-xl text-[#E8F0F8]">
+                <h2 className="text-lg font-bold sm:text-xl text-[#0f172a]">
                   หน้าตารางออกแบบจอ
                 </h2>
               </div>
@@ -1083,28 +1083,28 @@ export default function DesignPage() {
                 <button
                   type="button"
                   onClick={() => setPlacedCells([])}
-                  className="rounded-sm border border-[rgba(0,207,255,0.25)] bg-[#0a0c10] px-4 py-2 text-sm font-semibold text-[#00CFFF] transition hover:border-[rgba(0,207,255,0.6)] hover:shadow-[0_0_8px_rgba(0,207,255,0.2)]"
+                  className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-2 text-sm font-semibold text-[#b45309] transition hover:border-slate-400"
                 >
                   <RotateCcw className="mr-1 inline h-4 w-4" /> ล้างทั้งหมด
                 </button>
               </div>
             </div>
 
-            <div className="mb-4 flex flex-wrap items-center gap-3 rounded-sm border border-[rgba(0,207,255,0.08)] bg-[#0a0c10] p-3 text-sm text-[#5A7A98]">
+            <div className="mb-4 flex flex-wrap items-center gap-3 rounded-sm border border-slate-200 bg-[#ffffff] p-3 text-sm text-[#64748b]">
               <span>
                 รุ่นจอที่กำลังเลือก:{" "}
-                <strong className="text-[#E8F0F8]">
+                <strong className="text-[#0f172a]">
                   {selectedModule?.name || "ยังไม่ได้เลือก"}
                 </strong>
               </span>
               <span>
                 จำนวนแผ่นที่วาง:{" "}
-                <strong className="text-[#E8F0F8]">{totalModuleCount}</strong>
+                <strong className="text-[#0f172a]">{totalModuleCount}</strong>
               </span>
               {occupiedBounds && (
                 <span>
                   พื้นที่รวม:{" "}
-                  <strong className="text-[#E8F0F8]">
+                  <strong className="text-[#0f172a]">
                     {occupiedBounds.width} x {occupiedBounds.height}
                   </strong>
                 </span>
@@ -1112,7 +1112,7 @@ export default function DesignPage() {
               {screenAreaSqM > 0 && (
                 <span>
                   ขนาดจริง:{" "}
-                  <strong className="text-[#00CFFF]">
+                  <strong className="text-[#b45309]">
                     {screenWidthM} x {screenHeightM} ม.
                   </strong>
                 </span>
@@ -1130,7 +1130,7 @@ export default function DesignPage() {
                 cancelSelection();
               }}
             >
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-gray-500">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-500">
                 <div className="flex flex-wrap items-center gap-3">
                   <span>Simulator Board</span>
                   <span>
@@ -1158,7 +1158,7 @@ export default function DesignPage() {
                         key={option}
                         className={`flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 transition ${
                           zoomMode === option
-                            ? "bg-black text-yellow-400"
+                            ? "bg-black text-amber-700"
                             : "text-gray-600 hover:bg-gray-100"
                         }`}
                       >
@@ -1257,7 +1257,7 @@ export default function DesignPage() {
                         className="relative ml-12 mt-10"
                         style={{ width: canvasWidthPx, height: canvasHeightPx }}
                       >
-                        <div className="pointer-events-none absolute inset-x-0 -top-6 flex text-[11px] font-semibold text-gray-400">
+                        <div className="pointer-events-none absolute inset-x-0 -top-6 flex text-[11px] font-semibold text-slate-500">
                           {Array.from({ length: gridCols }).map((_, col) => (
                             <div
                               key={`col-label-${col}`}
@@ -1268,7 +1268,7 @@ export default function DesignPage() {
                             </div>
                           ))}
                         </div>
-                        <div className="pointer-events-none absolute inset-y-0 -left-8 flex flex-col text-[11px] font-semibold text-gray-400">
+                        <div className="pointer-events-none absolute inset-y-0 -left-8 flex flex-col text-[11px] font-semibold text-slate-500">
                           {Array.from({ length: gridRows }).map((_, row) => (
                             <div
                               key={`row-label-${row}`}
@@ -1397,7 +1397,7 @@ export default function DesignPage() {
 
                         {occupiedBounds && (
                           <div
-                            className="pointer-events-none absolute border-[6px] border-[#775138] shadow-[0_0_0_2px_rgba(255,255,255,0.65)]"
+                            className="pointer-events-none absolute border-[6px] border-[#775138]"
                             style={{
                               top: occupiedBounds.minRow * cellHeightPx,
                               left: occupiedBounds.minCol * cellWidthPx,
@@ -1435,13 +1435,13 @@ export default function DesignPage() {
           </section>
 
           <aside className="space-y-4">
-            <section className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0d0f14] p-5 shadow-sm">
-              <h2 className="mb-4 text-lg font-black text-[#E8F0F8]">
+            <section className="rounded-sm border border-slate-200 bg-[#f8fafc] p-5 shadow-sm">
+              <h2 className="mb-4 text-lg font-black text-[#0f172a]">
                 จำนวนหลักสินค้า
               </h2>
-              <div className="space-y-3 text-sm text-[#7A9AB8]">
-                <div className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0a0c10] px-4 py-3 space-y-3">
-                  <div className="font-semibold text-[#E8F0F8]">
+              <div className="space-y-3 text-sm text-[#475569]">
+                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
+                  <div className="font-semibold text-[#0f172a]">
                     จำนวน Switching
                   </div>
 
@@ -1451,19 +1451,19 @@ export default function DesignPage() {
                       onClick={() => setSwitchingMode("safe")}
                       className={`relative flex flex-col items-start rounded-sm border px-3 py-2 text-left transition-all ${
                         switchingMode === "safe"
-                          ? "border-[#00CFFF] bg-[rgba(0,207,255,0.08)] shadow-[0_0_10px_rgba(0,207,255,0.15)]"
-                          : "border-[rgba(0,207,255,0.12)] bg-[#0d0f14] hover:border-[rgba(0,207,255,0.3)]"
+                          ? "border-[#0b1424] bg-slate-100"
+                          : "border-slate-200 bg-[#f8fafc] hover:border-slate-300"
                       }`}
                     >
                       {switchingMode === "safe" && (
-                        <span className="absolute right-2 top-2 text-[#00CFFF] text-[10px]">
+                        <span className="absolute right-2 top-2 text-[#b45309] text-[10px]">
                           ✓
                         </span>
                       )}
-                      <span className="text-[13px] font-bold text-[#00CFFF]">
+                      <span className="text-[13px] font-bold text-[#b45309]">
                         มาตรฐาน
                       </span>
-                      <span className="text-[12px] text-[#A8BFD0] mt-0.5">
+                      <span className="text-[12px] text-[#334155] mt-0.5">
                         4 แผ่น 
                         {/* 4 แผ่น + 1 Receiver */}
                       </span>
@@ -1476,19 +1476,19 @@ export default function DesignPage() {
                       onClick={() => setSwitchingMode("max")}
                       className={`relative flex flex-col items-start rounded-sm border px-3 py-2 text-left transition-all ${
                         switchingMode === "max"
-                          ? "border-[#D4AF37] bg-[rgba(212,175,55,0.08)] shadow-[0_0_10px_rgba(212,175,55,0.15)]"
-                          : "border-[rgba(0,207,255,0.12)] bg-[#0d0f14] hover:border-[rgba(212,175,55,0.3)]"
+                          ? "border-[#f59e0b] bg-amber-50"
+                          : "border-slate-200 bg-[#f8fafc] hover:border-amber-300"
                       }`}
                     >
                       {switchingMode === "max" && (
-                        <span className="absolute right-2 top-2 text-[#D4AF37] text-[10px]">
+                        <span className="absolute right-2 top-2 text-[#b45309] text-[10px]">
                           ✓
                         </span>
                       )}
-                      <span className="text-[13px] font-bold text-[#D4AF37]">
+                      <span className="text-[13px] font-bold text-[#b45309]">
                         สูงสุด
                       </span>
-                      <span className="text-[12px] text-[#A8BFD0] mt-0.5">
+                      <span className="text-[12px] text-[#334155] mt-0.5">
                         5 แผ่น 
                         {/* 5 แผ่น + 1 Receiver */}
                       </span>
@@ -1499,21 +1499,21 @@ export default function DesignPage() {
                   </div>
 
                   {/* Result */}
-                  <div className="flex items-center justify-between rounded-sm bg-[#060708] px-3 py-2 border border-[rgba(0,207,255,0.06)]">
-                    <span className="text-xs text-[#5A7A98]">
+                  <div className="flex items-center justify-between rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                    <span className="text-xs text-[#64748b]">
                       ต้องการ Switching
                     </span>
                     <span>
-                      <span className="text-[#00CFFF] font-bold text-base">
+                      <span className="text-[#b45309] font-bold text-base">
                         {estimatedSwitchingCount}
                       </span>
-                      <span className="text-xs text-[#5A7A98] ml-1">ตัว</span>
+                      <span className="text-xs text-[#64748b] ml-1">ตัว</span>
                     </span>
                   </div>
 
                   {selectedSwitching && (
-                    <div className="text-sm text-[#A8BFD0]">
-                      <span className="text-[#5A7A98]">รุ่น Switching: </span>
+                    <div className="text-sm text-[#334155]">
+                      <span className="text-[#64748b]">รุ่น Switching: </span>
                       {selectedSwitching.name}
                     </div>
                   )}
@@ -1529,29 +1529,29 @@ export default function DesignPage() {
                   />
                 </div>
                 {/* การ์ด Receiver */}
-                <div className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0a0c10] px-4 py-3 space-y-3">
-                  <div className="font-semibold text-[#E8F0F8]">การ์ด Receiver</div>
+                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
+                  <div className="font-semibold text-[#0f172a]">การ์ด Receiver</div>
 
                   {/* Pixel info */}
-                  <div className="rounded-sm bg-[rgba(0,207,255,0.04)] border border-[rgba(0,207,255,0.08)] px-3 py-2 text-xs text-[#5A7A98] space-y-1">
+                  <div className="rounded-sm bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-[#64748b] space-y-1">
                     <div>
                       การ์ดนี้รองรับ{" "}
-                      <span className="text-[#00CFFF] font-bold">
+                      <span className="text-[#b45309] font-bold">
                         {receiverMaxPixels.toLocaleString()}
                       </span>{" "}
                       px
                       {selectedReceiver?.maxPixels
                         ? <span className="text-[#2A8A4A] ml-1">● อ่านจากสเปคการ์ด</span>
-                        : <span className="text-[#445566] ml-1">(ค่าเริ่มต้น)</span>
+                        : <span className="text-[#94a3b8] ml-1">(ค่าเริ่มต้น)</span>
                       }
                     </div>
                     <div>
                       แผ่นจอที่เลือก{" "}
-                      <span className="text-[#00CFFF] font-bold">
+                      <span className="text-[#b45309] font-bold">
                         {selectedModule?.pixelWidth ?? 64}×{selectedModule?.pixelHeight ?? 64}
                       </span>{" "}
                       px = {modulePxPerPanel.toLocaleString()} px/แผ่น
-                      <span className="ml-2 text-[#3A5A3A] font-medium">
+                      <span className="ml-2 text-[#94a3b8] font-medium">
                         → สูงสุด {maxPanelsPerReceiver} แผ่น/การ์ด
                       </span>
                     </div>
@@ -1590,14 +1590,14 @@ export default function DesignPage() {
                       const isSelected = receiverMode === m.key;
                       const borderColor =
                         m.color === "cyan"
-                          ? isSelected ? "border-[#00CFFF] bg-[rgba(0,207,255,0.08)] shadow-[0_0_10px_rgba(0,207,255,0.15)]" : "border-[rgba(0,207,255,0.12)] bg-[#0d0f14] hover:border-[rgba(0,207,255,0.3)]"
+                          ? isSelected ? "border-[#0b1424] bg-slate-100" : "border-slate-200 bg-[#f8fafc] hover:border-slate-300"
                           : m.color === "purple"
-                          ? isSelected ? "border-[#9B6DFF] bg-[rgba(155,109,255,0.08)] shadow-[0_0_10px_rgba(155,109,255,0.15)]" : "border-[rgba(0,207,255,0.12)] bg-[#0d0f14] hover:border-[rgba(155,109,255,0.3)]"
-                          : isSelected ? "border-[#D4AF37] bg-[rgba(212,175,55,0.08)] shadow-[0_0_10px_rgba(212,175,55,0.15)]" : "border-[rgba(0,207,255,0.12)] bg-[#0d0f14] hover:border-[rgba(212,175,55,0.3)]";
+                          ? isSelected ? "border-[#9B6DFF] bg-[rgba(155,109,255,0.08)]" : "border-slate-200 bg-[#f8fafc] hover:border-[rgba(155,109,255,0.3)]"
+                          : isSelected ? "border-[#f59e0b] bg-amber-50" : "border-slate-200 bg-[#f8fafc] hover:border-amber-300";
                       const labelColor =
-                        m.color === "cyan" ? "text-[#00CFFF]" : m.color === "purple" ? "text-[#9B6DFF]" : "text-[#D4AF37]";
+                        m.color === "cyan" ? "text-[#b45309]" : m.color === "purple" ? "text-[#9B6DFF]" : "text-[#b45309]";
                       const checkColor =
-                        m.color === "cyan" ? "text-[#00CFFF]" : m.color === "purple" ? "text-[#9B6DFF]" : "text-[#D4AF37]";
+                        m.color === "cyan" ? "text-[#b45309]" : m.color === "purple" ? "text-[#9B6DFF]" : "text-[#b45309]";
                       return (
                         <button
                           key={m.key}
@@ -1608,26 +1608,26 @@ export default function DesignPage() {
                             <span className={`absolute right-1.5 top-1.5 text-[9px] ${checkColor}`}>✓</span>
                           )}
                           <span className={`text-[11px] font-bold ${labelColor}`}>{m.label}</span>
-                          <span className="text-[9px] text-[#5A7A98] mt-0.5">{m.sub}</span>
+                          <span className="text-[9px] text-[#64748b] mt-0.5">{m.sub}</span>
                           <span className={`text-[9px] mt-1 font-medium ${labelColor} opacity-70`}>{m.note}</span>
-                          <span className="text-[9px] text-[#3A5A6A] mt-1">{m.panels} แผ่น/การ์ด</span>
+                          <span className="text-[9px] text-[#94a3b8] mt-1">{m.panels} แผ่น/การ์ด</span>
                         </button>
                       );
                     })}
                   </div>
 
                   {/* Result */}
-                  <div className="flex items-center justify-between rounded-sm bg-[#060708] px-3 py-2 border border-[rgba(0,207,255,0.06)]">
-                    <span className="text-xs text-[#5A7A98]">ต้องการ Receiver</span>
+                  <div className="flex items-center justify-between rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                    <span className="text-xs text-[#64748b]">ต้องการ Receiver</span>
                     <span>
-                      <span className="text-[#00CFFF] font-bold text-base">{estimatedReceiverCount}</span>
-                      <span className="text-xs text-[#5A7A98] ml-1">ตัว</span>
+                      <span className="text-[#b45309] font-bold text-base">{estimatedReceiverCount}</span>
+                      <span className="text-xs text-[#64748b] ml-1">ตัว</span>
                     </span>
                   </div>
 
                   {selectedReceiver && (
-                    <div className="text-sm text-[#A8BFD0]">
-                      <span className="text-[#5A7A98]">รุ่น Receiver: </span>
+                    <div className="text-sm text-[#334155]">
+                      <span className="text-[#64748b]">รุ่น Receiver: </span>
                       {selectedReceiver.name}
                     </div>
                   )}
@@ -1644,30 +1644,30 @@ export default function DesignPage() {
                 </div>
 
                 {/* แผ่นจอ LED Module */}
-                <div className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0a0c10] px-4 py-3 space-y-3">
-                  <div className="font-semibold text-[#E8F0F8]">
+                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
+                  <div className="font-semibold text-[#0f172a]">
                     แผ่นจอ LED Module
                   </div>
-                  <div className="flex items-center justify-between rounded-sm bg-[#060708] px-3 py-2 border border-[rgba(0,207,255,0.06)]">
-                    <span className="text-xs text-[#5A7A98]">จำนวนแผ่นจอ</span>
+                  <div className="flex items-center justify-between rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                    <span className="text-xs text-[#64748b]">จำนวนแผ่นจอ</span>
                     <span>
-                      <span className="text-[#00CFFF] font-bold text-base">
+                      <span className="text-[#b45309] font-bold text-base">
                         {totalModuleCount}
                       </span>
-                      <span className="text-xs text-[#5A7A98] ml-1">แผ่น</span>
+                      <span className="text-xs text-[#64748b] ml-1">แผ่น</span>
                     </span>
                   </div>
 
                   {/* Pixel info */}
-                  <div className="rounded-sm bg-[rgba(0,207,255,0.04)] border border-[rgba(0,207,255,0.08)] px-3 py-2 text-xs text-[#5A7A98] space-y-1">
+                  <div className="rounded-sm bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-[#64748b] space-y-1">
                     <div>
                       ความละเอียด{" "}
-                      <span className="text-[#00CFFF] font-bold">
+                      <span className="text-[#b45309] font-bold">
                         {selectedModule?.pixelWidth ?? "-"}×{selectedModule?.pixelHeight ?? "-"}
                       </span>{" "}
                       px/แผ่น
                       {selectedModule?.pixelWidth && selectedModule?.pixelHeight && (
-                        <span className="text-[#3A5A6A] ml-1">
+                        <span className="text-[#94a3b8] ml-1">
                           = {modulePxPerPanel.toLocaleString()} px
                         </span>
                       )}
@@ -1675,18 +1675,18 @@ export default function DesignPage() {
                     {totalModuleCount > 0 && selectedModule?.pixelWidth && (
                       <div>
                         pixel รวมทั้งจอ{" "}
-                        <span className="text-[#D4AF37] font-bold">
+                        <span className="text-[#b45309] font-bold">
                           {(totalModuleCount * modulePxPerPanel).toLocaleString()}
                         </span>{" "}
                         px
-                        <span className="text-[#2A3A4A] ml-1">
+                        <span className="text-[#94a3b8] ml-1">
                           ({totalModuleCount} × {modulePxPerPanel.toLocaleString()})
                         </span>
                       </div>
                     )}
                     <div>
                       ขนาดแผ่น{" "}
-                      <span className="text-[#A8BFD0] font-bold">
+                      <span className="text-[#334155] font-bold">
                         {selectedModuleWidthMm}×{selectedModuleHeightMm}
                       </span>{" "}
                       มม.
@@ -1694,8 +1694,8 @@ export default function DesignPage() {
                   </div>
 
                   {selectedModule && (
-                    <div className="text-sm text-[#A8BFD0]">
-                      <span className="text-[#5A7A98]">รุ่น Module: </span>
+                    <div className="text-sm text-[#334155]">
+                      <span className="text-[#64748b]">รุ่น Module: </span>
                       {selectedModule.name}
                     </div>
                   )}
@@ -1713,37 +1713,37 @@ export default function DesignPage() {
                 </div>
 
                 {/* เหล็ก */}
-                <div className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0a0c10] px-4 py-3 space-y-3">
-                  <div className="font-semibold text-[#E8F0F8]">จำนวนเหล็ก</div>
+                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
+                  <div className="font-semibold text-[#0f172a]">จำนวนเหล็ก</div>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="flex flex-col items-center rounded-sm bg-[#060708] px-3 py-2 border border-[rgba(0,207,255,0.06)]">
-                      <span className="text-[10px] text-[#5A7A98]">
+                    <div className="flex flex-col items-center rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                      <span className="text-[10px] text-[#64748b]">
                         แกน X (คาน)
                       </span>
                       <span>
-                        <span className="text-[#D4AF37] font-bold text-base">
+                        <span className="text-[#b45309] font-bold text-base">
                           {steelXLinearMeters.toLocaleString()}
                         </span>
-                        <span className="text-xs text-[#5A7A98] ml-1">ม.</span>
+                        <span className="text-xs text-[#64748b] ml-1">ม.</span>
                       </span>
                     </div>
-                    <div className="flex flex-col items-center rounded-sm bg-[#060708] px-3 py-2 border border-[rgba(0,207,255,0.06)]">
-                      <span className="text-[10px] text-[#5A7A98]">
+                    <div className="flex flex-col items-center rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                      <span className="text-[10px] text-[#64748b]">
                         แกน Y (ราง)
                       </span>
                       <span>
-                        <span className="text-[#D4AF37] font-bold text-base">
+                        <span className="text-[#b45309] font-bold text-base">
                           {steelYLinearMeters.toLocaleString()}
                         </span>
-                        <span className="text-xs text-[#5A7A98] ml-1">ม.</span>
+                        <span className="text-xs text-[#64748b] ml-1">ม.</span>
                       </span>
                     </div>
                   </div>
                   {estimatedSteelLinearMeters > 0 && (
-                    <div className="text-sm text-[#A8BFD0]">
-                      <span className="text-[#5A7A98]">รุ่นเหล็ก: </span>
+                    <div className="text-sm text-[#334155]">
+                      <span className="text-[#64748b]">รุ่นเหล็ก: </span>
                       {selectedSteel.name}
-                      <span className="text-[#5A7A98]"> • รวม </span>
+                      <span className="text-[#64748b]"> • รวม </span>
                       {estimatedSteelLinearMeters.toLocaleString()} ม.
                     </div>
                   )}
@@ -1758,41 +1758,41 @@ export default function DesignPage() {
                 </div>
 
                 {/* Processor / Sender */}
-                <div className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0a0c10] px-4 py-3 space-y-3">
-                  <div className="font-semibold text-[#E8F0F8]">
+                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
+                  <div className="font-semibold text-[#0f172a]">
                     Processor / Sender
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="flex flex-col items-center rounded-sm bg-[#060708] px-3 py-2 border border-[rgba(0,207,255,0.06)]">
-                      <span className="text-[10px] text-[#5A7A98]">
+                    <div className="flex flex-col items-center rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                      <span className="text-[10px] text-[#64748b]">
                         Processor
                       </span>
                       <span>
-                        <span className="text-[#00CFFF] font-bold text-base">
+                        <span className="text-[#b45309] font-bold text-base">
                           {estimatedProcessorCount}
                         </span>
-                        <span className="text-xs text-[#5A7A98] ml-1">ตัว</span>
+                        <span className="text-xs text-[#64748b] ml-1">ตัว</span>
                       </span>
                     </div>
-                    <div className="flex flex-col items-center rounded-sm bg-[#060708] px-3 py-2 border border-[rgba(0,207,255,0.06)]">
-                      <span className="text-[10px] text-[#5A7A98]">Sender</span>
+                    <div className="flex flex-col items-center rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                      <span className="text-[10px] text-[#64748b]">Sender</span>
                       <span>
-                        <span className="text-[#00CFFF] font-bold text-base">
+                        <span className="text-[#b45309] font-bold text-base">
                           {estimatedSenderCount}
                         </span>
-                        <span className="text-xs text-[#5A7A98] ml-1">ตัว</span>
+                        <span className="text-xs text-[#64748b] ml-1">ตัว</span>
                       </span>
                     </div>
                   </div>
                   {selectedProcessor && (
-                    <div className="text-sm text-[#A8BFD0]">
-                      <span className="text-[#5A7A98]">รุ่น Processor: </span>
+                    <div className="text-sm text-[#334155]">
+                      <span className="text-[#64748b]">รุ่น Processor: </span>
                       {selectedProcessor.name}
                     </div>
                   )}
                   {selectedSender && (
-                    <div className="text-sm text-[#A8BFD0]">
-                      <span className="text-[#5A7A98]">รุ่น Sender: </span>
+                    <div className="text-sm text-[#334155]">
+                      <span className="text-[#64748b]">รุ่น Sender: </span>
                       {selectedSender.name}
                     </div>
                   )}
@@ -1818,30 +1818,30 @@ export default function DesignPage() {
                 </div>
 
                 {/* แม่เหล็กยึดจอ */}
-                <div className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0a0c10] px-4 py-3 space-y-3">
-                  <div className="font-semibold text-[#E8F0F8]">
+                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
+                  <div className="font-semibold text-[#0f172a]">
                     แม่เหล็กยึดจอ
                   </div>
-                  <div className="flex items-center justify-between rounded-sm bg-[#060708] px-3 py-2 border border-[rgba(0,207,255,0.06)]">
-                    <span className="text-xs text-[#5A7A98]">
+                  <div className="flex items-center justify-between rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                    <span className="text-xs text-[#64748b]">
                       จำนวนแม่เหล็ก
                     </span>
                     <span>
-                      <span className="text-[#00CFFF] font-bold text-base">
+                      <span className="text-[#b45309] font-bold text-base">
                         {estimatedMagnetCount > 0
                           ? estimatedMagnetCount.toLocaleString()
                           : "0"}
                       </span>
-                      <span className="text-xs text-[#5A7A98] ml-1">ตัว</span>
+                      <span className="text-xs text-[#64748b] ml-1">ตัว</span>
                     </span>
                   </div>
                   {selectedMagnet && estimatedMagnetCount > 0 && (
-                    <div className="text-sm text-[#A8BFD0]">
-                      <span className="text-[#5A7A98]">รุ่น: </span>
+                    <div className="text-sm text-[#334155]">
+                      <span className="text-[#64748b]">รุ่น: </span>
                       {selectedMagnet.brand} • {selectedMagnet.name}
                     </div>
                   )}
-                  <div className="text-xs text-[#2A3A4A]">
+                  <div className="text-xs text-[#94a3b8]">
                     1 แผ่นจอใช้ 4 ตัว
                   </div>
                   <CatalogCarousel
@@ -1855,39 +1855,39 @@ export default function DesignPage() {
                 </div>
 
                 {/* ขนาดจอโดยประมาณ */}
-                <div className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0a0c10] px-4 py-3 space-y-3">
-                  <div className="font-semibold text-[#E8F0F8]">
+                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
+                  <div className="font-semibold text-[#0f172a]">
                     ขนาดจอโดยประมาณ
                   </div>
-                  <div className="flex items-center justify-between rounded-sm bg-[#060708] px-3 py-2 border border-[rgba(0,207,255,0.06)]">
+                  <div className="flex items-center justify-between rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
                     {approximatePanelWidthM > 0 &&
                     approximatePanelHeightM > 0 ? (
                       <>
-                        <span className="text-xs text-[#5A7A98]">
+                        <span className="text-xs text-[#64748b]">
                           กว้าง × สูง
                         </span>
                         <span>
-                          <span className="text-[#D4AF37] font-bold text-base">
+                          <span className="text-[#b45309] font-bold text-base">
                             {approximatePanelWidthM}
                           </span>
-                          <span className="text-xs text-[#5A7A98] mx-1">×</span>
-                          <span className="text-[#D4AF37] font-bold text-base">
+                          <span className="text-xs text-[#64748b] mx-1">×</span>
+                          <span className="text-[#b45309] font-bold text-base">
                             {approximatePanelHeightM}
                           </span>
-                          <span className="text-xs text-[#5A7A98] ml-1">
+                          <span className="text-xs text-[#64748b] ml-1">
                             ม.
                           </span>
                         </span>
                       </>
                     ) : (
-                      <span className="text-xs text-[#2A3A4A]">
+                      <span className="text-xs text-[#94a3b8]">
                         ยังไม่ได้วางแผ่นจอ
                       </span>
                     )}
                   </div>
                   {approximatePanelAreaSqM > 0 && (
-                    <div className="text-sm text-[#A8BFD0]">
-                      <span className="text-[#5A7A98]">พื้นที่รวม: </span>
+                    <div className="text-sm text-[#334155]">
+                      <span className="text-[#64748b]">พื้นที่รวม: </span>
                       {approximatePanelAreaSqM} ตร.ม.
                     </div>
                   )}
@@ -1963,50 +1963,50 @@ export default function DesignPage() {
           </aside>
         </div>
 
-        <section className="rounded-sm border border-[rgba(0,207,255,0.15)] bg-[#0d0f14] p-4 shadow-sm sm:p-5">
+        <section className="rounded-sm border border-slate-200 bg-[#f8fafc] p-4 shadow-sm sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-black text-[#E8F0F8]">
+              <h2 className="text-xl font-black text-[#0f172a]">
                 รายการวัสดุทั้งหมด
               </h2>
-              <p className="text-sm text-[#5A7A98]">
+              <p className="text-sm text-[#64748b]">
                 คำนวณจากรายการที่เลือกและจำนวนแผ่นที่วางบนตารางในตอนนี้
               </p>
             </div>
-            <div className="rounded-sm border border-[rgba(212,175,55,0.4)] bg-[#0a0c10] px-5 py-3 text-right">
-              <div className="text-xs uppercase tracking-[0.24em] text-[#D4AF37]">
+            <div className="rounded-sm border border-amber-300 bg-[#ffffff] px-5 py-3 text-right">
+              <div className="text-xs uppercase tracking-[0.24em] text-[#b45309]">
                 รวมราคาทั้งหมด
               </div>
-              <div className="text-2xl font-black text-[#E8F0F8]">
+              <div className="text-2xl font-black text-[#0f172a]">
                 {formatBaht(grandTotal)}
               </div>
             </div>
           </div>
 
           {loading ? (
-            <div className="rounded-sm border border-dashed border-[rgba(0,207,255,0.2)] px-4 py-10 text-center text-[#445566]">
+            <div className="rounded-sm border border-dashed border-slate-200 px-4 py-10 text-center text-[#94a3b8]">
               กำลังโหลดข้อมูลสินค้า...
             </div>
           ) : summaryRows.length === 0 ? (
-            <div className="rounded-sm border border-dashed border-[rgba(0,207,255,0.2)] px-4 py-10 text-center text-[#445566]">
+            <div className="rounded-sm border border-dashed border-slate-200 px-4 py-10 text-center text-[#94a3b8]">
               ยังไม่มีรายการที่เลือก
               ลองเลือกรุ่นจอทางขวาแล้วคลิกวางในตารางก่อนครับ
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full border-collapse overflow-hidden rounded-sm border border-[rgba(0,207,255,0.12)]">
-                <thead className="bg-[#0a0c10] text-sm font-semibold text-[#7A9AB8]">
+              <table className="min-w-full border-collapse overflow-hidden rounded-sm border border-slate-200">
+                <thead className="bg-[#ffffff] text-sm font-semibold text-[#475569]">
                   <tr>
-                    <th className="border-b border-[rgba(0,207,255,0.1)] px-4 py-3 text-left">
+                    <th className="border-b border-slate-200 px-4 py-3 text-left">
                       รายการ
                     </th>
-                    <th className="border-b border-[rgba(0,207,255,0.1)] px-4 py-3 text-center">
+                    <th className="border-b border-slate-200 px-4 py-3 text-center">
                       จำนวน
                     </th>
-                    <th className="border-b border-[rgba(0,207,255,0.1)] px-4 py-3 text-right">
+                    <th className="border-b border-slate-200 px-4 py-3 text-right">
                       ราคาต่อชิ้น
                     </th>
-                    <th className="border-b border-[rgba(0,207,255,0.1)] px-4 py-3 text-right">
+                    <th className="border-b border-slate-200 px-4 py-3 text-right">
                       รวมทั้งหมด
                     </th>
                   </tr>
@@ -2015,31 +2015,31 @@ export default function DesignPage() {
                   {summaryRows.map((row) => (
                     <tr
                       key={row.key}
-                      className="text-sm text-[#7A9AB8] odd:bg-[#0d0f14] even:bg-[#0a0c10]"
+                      className="text-sm text-[#475569] odd:bg-[#f8fafc] even:bg-[#ffffff]"
                     >
-                      <td className="border-b border-[rgba(0,207,255,0.06)] px-4 py-3 text-[#C8D8E8]">
+                      <td className="border-b border-slate-200 px-4 py-3 text-[#0f172a]">
                         {row.label}
                       </td>
-                      <td className="border-b border-[rgba(0,207,255,0.06)] px-4 py-3 text-center text-[#00CFFF] font-bold">
+                      <td className="border-b border-slate-200 px-4 py-3 text-center text-[#b45309] font-bold">
                         {row.label.includes("เหล็กแกน")
                           ? `${row.quantity.toLocaleString()} ม.`
                           : row.quantity}
                       </td>
-                      <td className="border-b border-[rgba(0,207,255,0.06)] px-4 py-3 text-right">
+                      <td className="border-b border-slate-200 px-4 py-3 text-right">
                         {formatBaht(row.unitPrice)}
                       </td>
-                      <td className="border-b border-[rgba(0,207,255,0.06)] px-4 py-3 text-right font-semibold text-[#D4AF37]">
+                      <td className="border-b border-slate-200 px-4 py-3 text-right font-semibold text-[#b45309]">
                         {formatBaht(row.total)}
                       </td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="bg-[#0a0c10] text-sm font-bold border-t border-[rgba(212,175,55,0.3)]">
-                    <td className="px-4 py-4 text-[#E8F0F8]" colSpan={3}>
+                  <tr className="bg-[#ffffff] text-sm font-bold border-t border-amber-300">
+                    <td className="px-4 py-4 text-[#0f172a]" colSpan={3}>
                       รวมราคาทั้งหมด
                     </td>
-                    <td className="px-4 py-4 text-right text-[#D4AF37] text-lg">
+                    <td className="px-4 py-4 text-right text-[#b45309] text-lg">
                       {formatBaht(grandTotal)}
                     </td>
                   </tr>

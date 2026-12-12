@@ -89,7 +89,7 @@ export default function NavUserMenu({
   return (
     <div
       ref={menuRef}
-      className="flex flex-col items-center ml-2 mr-2 cursor-pointer select-none relative"
+      className="relative ml-1 flex h-11 cursor-pointer select-none items-center gap-2 rounded-lg px-2 hover:bg-slate-100"
       onClick={() => setIsUserMenuOpen((prev) => !prev)}
     >
       {avatarUrl ? (
@@ -98,20 +98,20 @@ export default function NavUserMenu({
           alt="avatar"
           width={28}
           height={28}
-          className="w-7 h-7 rounded-full object-cover border border-[rgba(212,175,55,0.5)]"
+          className="w-7 h-7 rounded-full object-cover border border-slate-200"
           unoptimized={avatarUrl.startsWith("http")}
           onError={() => setAvatarUrl(null)}
         />
       ) : (
-        <UserCircle size={28} className="text-[rgb(212,175,55)]" />
+        <UserCircle size={26} className="text-slate-700" />
       )}
 
-      <div className="flex items-center gap-1 mt-1 max-w-[120px] sm:max-w-[160px]">
-        <span className="inline text-xs sm:text-[15px] text-white truncate">
+      <div className="hidden items-center gap-1 max-w-[140px] sm:flex">
+        <span className="inline text-sm font-medium text-slate-900 truncate">
           {username}
         </span>
         <svg
-          className={`w-3 h-3 text-white transition-transform duration-200 ${isUserMenuOpen ? "rotate-180" : ""}`}
+          className={`w-3 h-3 text-slate-500 transition-transform duration-200 ${isUserMenuOpen ? "rotate-180" : ""}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -122,28 +122,28 @@ export default function NavUserMenu({
 
       <div
         className={`
-          absolute top-[55px] right-0 min-w-[140px] bg-[rgb(30,30,30)] shadow-md rounded-md overflow-hidden
+          absolute top-[50px] right-0 min-w-[190px] bg-white border border-slate-200 shadow-lg rounded-lg overflow-hidden py-1
           transition-all duration-300 z-50
           ${isUserMenuOpen ? "opacity-100 max-h-[200px] pointer-events-auto" : "opacity-0 max-h-0 pointer-events-none"}
         `}
       >
         <button
           onClick={() => { window.location.href = "/setting_menu?menu=history"; }}
-          className="block w-full text-left px-6 py-1 text-[rgba(212,175,55)] hover:bg-[rgba(212,175,55,0.25)] text-sm transition-colors duration-200"
+          className="block w-full text-left px-4 py-2.5 text-slate-900 hover:bg-slate-50 text-sm"
         >
           ประวัติการสั่งซื้อ
         </button>
 
         <button
           onClick={() => { window.location.href = "/setting_menu?menu=account"; }}
-          className="block w-full text-left px-6 py-1 text-[rgba(212,175,55)] hover:bg-[rgba(212,175,55,0.25)] text-sm transition-colors duration-200"
+          className="block w-full text-left px-4 py-2.5 text-slate-900 hover:bg-slate-50 text-sm"
         >
           การตั้งค่า
         </button>
 
         <button
           onClick={handleLogout}
-          className="block w-full text-left px-6 py-1 text-red-600 hover:bg-[rgba(115,0,0,0.50)] text-sm"
+          className="block w-full text-left px-4 py-2.5 text-red-600 hover:bg-red-50 text-sm border-t border-slate-100"
         >
           ออกจากระบบ
         </button>

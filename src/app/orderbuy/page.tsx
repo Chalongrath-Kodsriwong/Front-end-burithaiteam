@@ -16,15 +16,15 @@ export default function OrderPage() {
       </div>
 
       <div className="space-y-5">
-        <Suspense fallback={<div className="text-[#5A7A98] text-center py-4">กำลังโหลด...</div>}>
+        <Suspense fallback={<div className="text-[#64748b] text-center py-4">กำลังโหลด...</div>}>
           <AddressLocation onAddressSelect={setAddressId} />
         </Suspense>
 
-        <Suspense fallback={<div className="text-[#5A7A98] text-center py-4">กำลังโหลด...</div>}>
+        <Suspense fallback={<div className="text-[#64748b] text-center py-4">กำลังโหลด...</div>}>
           <DetailOfSummaryProduct />
         </Suspense>
 
-        <Suspense fallback={<div className="text-[#5A7A98] text-center py-4">กำลังโหลด...</div>}>
+        <Suspense fallback={<div className="text-[#64748b] text-center py-4">กำลังโหลด...</div>}>
           <PaymentSummary addressId={addressId} />
         </Suspense>
       </div>

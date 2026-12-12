@@ -201,7 +201,7 @@ export default function DisplayItemCart() {
     return (
       <div className="text-center py-20">
         <div className="text-6xl mb-5">🛒</div>
-        <p className="text-[#5A7A98] text-lg font-medium mb-6">ยังไม่มีสินค้าในตะกร้า</p>
+        <p className="text-[#64748b] text-lg font-medium mb-6">ยังไม่มีสินค้าในตะกร้า</p>
         <Link
           href="/product"
           className="inline-block px-6 py-2.5 text-sm font-bold btn-gold"
@@ -225,15 +225,15 @@ export default function DisplayItemCart() {
         {products.map((product) => (
           <div
             key={product.cartItemId}
-            className="relative flex items-center gap-3 bg-[rgba(6,8,14,0.95)] border border-[rgba(0,207,255,0.1)] rounded-xl p-3 sm:p-4 hover:border-[rgba(0,207,255,0.2)] transition-colors"
+            className="relative flex items-center gap-3 bg-white/95 border border-slate-200 rounded-xl p-3 sm:p-4 hover:border-slate-200 transition-colors"
           >
             {/* Checkbox */}
             <button
               onClick={() => toggleItem(product.cartItemId)}
               className={`w-5 h-5 shrink-0 rounded border flex items-center justify-center transition-all duration-150 ${
                 selectedIds.includes(product.cartItemId)
-                  ? "bg-[#00CFFF] border-[#00CFFF]"
-                  : "border-[rgba(0,207,255,0.35)] bg-transparent hover:border-[rgba(0,207,255,0.7)]"
+                  ? "bg-[#0b1424] border-[#0b1424]"
+                  : "border-slate-300 bg-transparent hover:border-slate-400"
               }`}
             >
               {selectedIds.includes(product.cartItemId) && (
@@ -245,7 +245,7 @@ export default function DisplayItemCart() {
 
             {/* Product image */}
             <Link href={`/detail_product/${product.id}`} className="shrink-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-[#0a0c10] border border-[rgba(0,207,255,0.06)]">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-[#ffffff] border border-slate-200">
                 <img
                   src={product.avatar}
                   alt={product.name}
@@ -259,35 +259,35 @@ export default function DisplayItemCart() {
             <div className="flex-1 min-w-0">
               <div className="flex items-start gap-2 flex-wrap">
                 <Link href={`/detail_product/${product.id}`} className="flex-1 min-w-0">
-                  <h3 className="text-sm sm:text-base font-semibold text-[#E8F0F8] line-clamp-2 leading-snug hover:text-[#00CFFF] transition-colors">
+                  <h3 className="text-sm sm:text-base font-semibold text-[#0f172a] line-clamp-2 leading-snug hover:text-[#b45309] transition-colors">
                     {product.name}
                   </h3>
                 </Link>
                 {product.isPreorder && (
-                  <span className="shrink-0 text-[9px] font-black tracking-widest text-[#D4AF37] border border-[rgba(212,175,55,0.5)] bg-[rgba(212,175,55,0.08)] px-1.5 py-0.5 rounded-sm uppercase whitespace-nowrap">
+                  <span className="shrink-0 text-[9px] font-black tracking-widest text-[#b45309] border border-amber-400 bg-amber-50 px-1.5 py-0.5 rounded-sm uppercase whitespace-nowrap">
                     Preorder
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[#5A7A98] mt-0.5">{product.branch}</p>
+              <p className="text-[11px] text-[#64748b] mt-0.5">{product.branch}</p>
 
               {/* Price */}
               {product.originalPrice != null ? (
                 <div className="flex flex-wrap items-baseline gap-1.5 mt-1.5">
-                  <span className="text-xs text-[#445566] line-through">
+                  <span className="text-xs text-[#94a3b8] line-through">
                     ฿{product.originalPrice.toLocaleString()}
                   </span>
-                  <span className="text-base sm:text-lg font-black text-[#D4AF37]">
+                  <span className="text-base sm:text-lg font-black text-[#b45309]">
                     ฿{product.price.toLocaleString()}
                   </span>
                   {product.discountPct != null && product.discountPct > 0 && (
-                    <span className="text-[10px] font-bold bg-[rgba(212,175,55,0.2)] border border-[rgba(212,175,55,0.6)] text-[#F5CC40] px-1.5 py-0.5 rounded-sm shadow-[0_0_6px_rgba(212,175,55,0.3)]">
+                    <span className="text-[10px] font-bold bg-amber-100 border border-amber-400 text-[#b45309] px-1.5 py-0.5 rounded-sm">
                       ลด {product.discountPct}%
                     </span>
                   )}
                 </div>
               ) : (
-                <p className="text-base sm:text-lg font-black text-[#D4AF37] mt-1.5">
+                <p className="text-base sm:text-lg font-black text-[#b45309] mt-1.5">
                   ฿{product.price.toLocaleString()}
                 </p>
               )}
@@ -299,16 +299,16 @@ export default function DisplayItemCart() {
               <div className="flex items-center">
                 <button
                   onClick={() => handleDecrease(product.cartItemId)}
-                  className="w-7 h-7 flex items-center justify-center bg-[rgba(0,207,255,0.06)] border border-[rgba(0,207,255,0.2)] border-r-0 text-[#00CFFF] hover:bg-[rgba(0,207,255,0.15)] rounded-l-sm text-base font-bold transition"
+                  className="w-7 h-7 flex items-center justify-center bg-slate-50 border border-slate-200 border-r-0 text-[#b45309] hover:bg-slate-100 rounded-l-sm text-base font-bold transition"
                 >
                   −
                 </button>
-                <span className="w-8 h-7 flex items-center justify-center bg-[rgba(0,207,255,0.04)] border border-[rgba(0,207,255,0.2)] text-[#E8F0F8] text-sm font-bold">
+                <span className="w-8 h-7 flex items-center justify-center bg-slate-50 border border-slate-200 text-[#0f172a] text-sm font-bold">
                   {product.quantity}
                 </span>
                 <button
                   onClick={() => handleIncrease(product.cartItemId)}
-                  className="w-7 h-7 flex items-center justify-center bg-[rgba(0,207,255,0.06)] border border-[rgba(0,207,255,0.2)] border-l-0 text-[#00CFFF] hover:bg-[rgba(0,207,255,0.15)] rounded-r-sm text-base font-bold transition"
+                  className="w-7 h-7 flex items-center justify-center bg-slate-50 border border-slate-200 border-l-0 text-[#b45309] hover:bg-slate-100 rounded-r-sm text-base font-bold transition"
                 >
                   +
                 </button>
@@ -317,7 +317,7 @@ export default function DisplayItemCart() {
               {/* Delete — สูง 28px เท่าแถวปุ่ม จะได้อยู่ระนาบเดียวกันพอดี */}
               <button
                 onClick={() => setConfirmDeleteId(product.cartItemId)}
-                className="w-7 h-7 flex items-center justify-center text-[#3A5A78] hover:text-red-400 hover:bg-[rgba(239,68,68,0.1)] rounded-sm transition-colors"
+                className="w-7 h-7 flex items-center justify-center text-[#94a3b8] hover:text-red-400 hover:bg-[rgba(239,68,68,0.1)] rounded-sm transition-colors"
                 title="ลบสินค้า"
                 aria-label="ลบสินค้าออกจากตะกร้า"
               >
@@ -332,14 +332,14 @@ export default function DisplayItemCart() {
       <div ref={sentinelRef} className="h-px" />
 
       {/* Footer bar */}
-      <div className={`z-40 border-t border-[rgba(0,207,255,0.15)] bg-[rgba(4,5,10,0.97)] backdrop-blur-sm shadow-[0_-4px_20px_rgba(0,0,0,0.5)] ${footerFixed ? "fixed bottom-0 left-0 right-0" : "relative mt-6"}`}>
+      <div className={`z-40 border-t border-slate-200 bg-[rgba(4,5,10,0.97)] backdrop-blur-sm shadow-[0_-4px_20px_rgba(0,0,0,0.5)] ${footerFixed ? "fixed bottom-0 left-0 right-0" : "relative mt-6"}`}>
       <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 ${footerFixed ? "max-w-7xl mx-auto px-4" : ""}`}>
         {/* Select all */}
         <button onClick={toggleSelectAll} className="flex items-center gap-2">
           <div className={`w-5 h-5 shrink-0 rounded border flex items-center justify-center transition-all duration-150 ${
             selectAll
-              ? "bg-[#00CFFF] border-[#00CFFF]"
-              : "border-[rgba(0,207,255,0.35)] bg-transparent hover:border-[rgba(0,207,255,0.7)]"
+              ? "bg-[#0b1424] border-[#0b1424]"
+              : "border-slate-300 bg-transparent hover:border-slate-400"
           }`}>
             {selectAll && (
               <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="#060810" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -347,18 +347,18 @@ export default function DisplayItemCart() {
               </svg>
             )}
           </div>
-          <span className="text-sm text-[#7A9AB8]">เลือกทั้งหมด ({products.length} ชิ้น)</span>
+          <span className="text-sm text-[#475569]">เลือกทั้งหมด ({products.length} ชิ้น)</span>
         </button>
 
         {/* Summary + order button */}
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <span className="text-xs text-[#5A7A98]">รวม</span>
+            <span className="text-xs text-[#64748b]">รวม</span>
             <div className="flex items-baseline gap-1">
-              <span className="text-xl font-black text-[#D4AF37]">
+              <span className="text-xl font-black text-[#b45309]">
                 ฿{selectedSummary.toLocaleString()}
               </span>
-              <span className="text-xs text-[#445566]">({totalSelectedQuantity} ชิ้น)</span>
+              <span className="text-xs text-[#94a3b8]">({totalSelectedQuantity} ชิ้น)</span>
             </div>
           </div>
 
@@ -393,7 +393,7 @@ export default function DisplayItemCart() {
       <div className="flex justify-end mt-4">
         <Link
           href="/product"
-          className="px-4 py-2 text-sm border border-[rgba(0,207,255,0.25)] text-[#00CFFF] rounded-sm hover:border-[rgba(0,207,255,0.6)] hover:bg-[rgba(0,207,255,0.05)] transition-all"
+          className="px-4 py-2 text-sm border border-slate-200 text-[#b45309] rounded-sm hover:border-slate-400 hover:bg-slate-50 transition-all"
         >
           ดูสินค้าเพิ่มเติม
         </Link>
@@ -402,8 +402,8 @@ export default function DisplayItemCart() {
       {/* Confirm delete modal */}
       {confirmDeleteId !== null && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="bg-[rgba(6,8,14,0.98)] border border-[rgba(0,207,255,0.2)] rounded-xl p-6 shadow-[0_0_30px_rgba(0,207,255,0.1)] text-center w-72">
-            <p className="text-base font-semibold text-[#E8F0F8] mb-5">
+          <div className="bg-white/95 border border-slate-200 rounded-xl p-6 text-center w-72">
+            <p className="text-base font-semibold text-[#0f172a] mb-5">
               ต้องการลบสินค้านี้ออกจากตะกร้าใช่ไหม?
             </p>
             <div className="flex justify-center gap-3">
@@ -415,7 +415,7 @@ export default function DisplayItemCart() {
               </button>
               <button
                 onClick={() => setConfirmDeleteId(null)}
-                className="px-6 py-2 text-sm border border-[rgba(0,207,255,0.3)] text-[#00CFFF] rounded-lg hover:bg-[rgba(0,207,255,0.08)] transition"
+                className="px-6 py-2 text-sm border border-slate-300 text-[#b45309] rounded-lg hover:bg-slate-100 transition"
               >
                 ยกเลิก
               </button>

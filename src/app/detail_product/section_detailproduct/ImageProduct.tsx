@@ -121,7 +121,7 @@ export default function ImageProduct({ product }: any) {
 
   return (
     <>
-      <div className="w-full max-w-[520px] flex flex-col items-center">
+      <div className="w-full flex flex-col">
         {selected.kind === "video" ? (
           <video
             ref={videoRef}
@@ -129,36 +129,37 @@ export default function ImageProduct({ product }: any) {
             src={selected.url}
             controls
             playsInline
-            className="w-full h-64 sm:h-72 md:h-[350px] object-cover rounded-xl mb-4 bg-[#08090d] border border-[rgba(0,207,255,0.15)]"
+            className="w-full aspect-square object-contain rounded-xl mb-3 bg-white border border-slate-200"
           />
         ) : (
           <button
             type="button"
             onClick={openPreview}
-            className="w-full mb-4 rounded-xl overflow-hidden group border border-[rgba(0,207,255,0.15)] hover:border-[rgba(0,207,255,0.4)] hover:shadow-[0_0_20px_rgba(0,207,255,0.12)] transition-all duration-300 bg-[rgba(6,8,14,0.95)]"
+            className="w-full mb-3 rounded-xl overflow-hidden group border border-slate-200 bg-white cursor-zoom-in" aria-label="ดูรูปขนาดใหญ่"
           >
             <Image
               src={selected.url}
               alt={product.name}
-              width={520}
-              height={350}
-              className="w-full h-64 sm:h-72 md:h-[350px] object-cover transition duration-300 group-hover:scale-[1.02]"
+              width={720}
+              height={720}
+              priority
+              className="w-full aspect-square object-contain p-4 transition duration-300 group-hover:scale-[1.02]"
               unoptimized={selected.url.startsWith("http")}
               onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/image/logo_white.jpeg"; }}
             />
           </button>
         )}
 
-        <div className="flex gap-2 justify-center flex-wrap">
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:grid-cols-6 sm:overflow-visible sm:px-0">
           {media.map((m, idx) => (
             <button
               key={`${m.url}-${idx}`}
               type="button"
               onClick={() => selectMedia(idx)}
-              className={`w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-lg cursor-pointer border overflow-hidden flex items-center justify-center transition-all duration-200 ${
+              className={`aspect-square w-16 shrink-0 sm:w-auto rounded-lg cursor-pointer overflow-hidden flex items-center justify-center bg-white transition-colors ${
                 selected.url === m.url
-                  ? "border-[#00CFFF] shadow-[0_0_10px_rgba(0,207,255,0.4)] bg-[rgba(0,207,255,0.08)]"
-                  : "border-[rgba(0,207,255,0.15)] hover:border-[rgba(0,207,255,0.4)] bg-[rgba(6,8,14,0.95)]"
+                  ? "border-2 border-[#0b1424]"
+                  : "border border-slate-200 hover:border-slate-400"
               }`}
               title={m.kind === "video" ? "วิดีโอ" : "รูปภาพ"}
             >
@@ -180,10 +181,10 @@ export default function ImageProduct({ product }: any) {
               ) : (
                 <Image
                   src={m.url}
-                  alt={`thumb-${idx}`}
-                  width={80}
-                  height={80}
-                  className="w-full h-full object-cover"
+                  alt={`รูปที่ ${idx + 1}`}
+                  width={120}
+                  height={120}
+                  className="w-full h-full object-contain p-1"
                   unoptimized={m.url.startsWith("http")}
                   onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/image/logo_white.jpeg"; }}
                 />

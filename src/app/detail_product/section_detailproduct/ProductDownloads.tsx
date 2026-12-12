@@ -69,10 +69,10 @@ export default function ProductDownloads({ downloads }: Props) {
   return (
     <section className="mt-8">
       <div className="mb-3 flex items-center gap-3">
-        <h3 className="text-sm font-black tracking-wide text-[#E8F0F8]">
+        <h3 className="text-sm font-black tracking-wide text-[#0f172a]">
           ไฟล์ดาวน์โหลด
         </h3>
-        <div className="h-px flex-1 bg-gradient-to-r from-[rgba(0,207,255,0.35)] to-transparent" />
+        <div className="h-px flex-1 bg-gradient-to-r from-slate-100 to-transparent" />
       </div>
 
       <div className="download-table" data-cols={groups.length}>
@@ -106,7 +106,7 @@ export default function ProductDownloads({ downloads }: Props) {
               ))}
             </div>
 
-            <p className="mt-2 text-[10px] text-[#3A5A78]">{g.note}</p>
+            <p className="mt-2 text-[10px] text-[#94a3b8]">{g.note}</p>
           </div>
         ))}
       </div>

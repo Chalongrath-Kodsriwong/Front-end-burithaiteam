@@ -97,7 +97,7 @@ export default function Ourmission() {
   return (
     <div className="max-w-screen-2xl mx-auto px-4 py-6 my-3">
       <div className="mb-8">
-        <h2 className="text-2xl md:text-3xl font-bold text-gray-100 section-title">ผลงานของเรา</h2>
+        <h2 className="text-2xl md:text-3xl font-bold text-slate-700 section-title">ผลงานของเรา</h2>
       </div>
 
       <div className="flex flex-col gap-8">
@@ -130,7 +130,7 @@ export default function Ourmission() {
                 }}
                 className={`flex flex-col md:flex-row ${
                   i % 2 === 0 ? "md:flex-row-reverse" : "md:flex-row"
-                } items-center p-6 border rounded-2xl bg-[#0f172a] text-yellow-500 hover:border-yellow-500 relative gap-12`}
+                } items-center p-6 border rounded-2xl bg-[#0f172a] text-amber-700 hover:border-amber-500 relative gap-12`}
               >
                 {/* Background Gradient with lighter gold */}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#b88a43] to-[#0f172a] opacity-30"></div>

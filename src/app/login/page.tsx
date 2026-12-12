@@ -36,13 +36,13 @@ function resolveApiBaseUrl() {
 }
 
 const inputClass = (hasError: boolean) =>
-  `w-full px-3 py-2.5 rounded-lg text-sm text-[#E8F0F8] bg-[rgba(0,207,255,0.05)] border ${
+  `w-full px-3 py-2.5 rounded-lg text-sm text-[#0f172a] bg-slate-50 border ${
     hasError
       ? "border-red-500 focus:border-red-400"
-      : "border-[rgba(0,207,255,0.2)] focus:border-[rgba(0,207,255,0.6)]"
-  } outline-none transition-colors duration-200 placeholder:text-[#3A5A78]`;
+      : "border-slate-200 focus:border-slate-400"
+  } outline-none transition-colors duration-200 placeholder:text-[#94a3b8]`;
 
-const labelClass = "block mb-1.5 text-xs font-bold tracking-widest text-[#5A7A98] uppercase";
+const labelClass = "block mb-1.5 text-xs font-bold tracking-widest text-[#64748b] uppercase";
 
 export default function LoginPage() {
   const apiBaseUrl = resolveApiBaseUrl();
@@ -255,7 +255,7 @@ export default function LoginPage() {
   const isSubmitDisabled = isLoading || !identifier || !password || !!(lockedUntil && lockedUntil > Date.now());
 
   return (
-    <section className="relative min-h-[calc(100vh-80px)] flex items-center justify-center bg-[#08090d] overflow-hidden py-12 px-4">
+    <section className="relative min-h-[calc(100vh-80px)] flex items-center justify-center bg-[#ffffff] overflow-hidden py-12 px-4">
       {/* LED grid background */}
       <div className="absolute inset-0 bg-led-grid opacity-15 pointer-events-none" />
       {/* Cyan glow */}
@@ -265,16 +265,16 @@ export default function LoginPage() {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00CFFF] animate-pulse shadow-[0_0_6px_rgba(0,207,255,0.9)]" />
-            <span className="text-[10px] font-bold tracking-[0.2em] text-[#00CFFF]/70 uppercase">BuriThaiTeam Store</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0b1424] animate-pulse" />
+            <span className="text-[10px] font-bold tracking-[0.2em] text-[#b45309]/70 uppercase">BuriThaiTeam Store</span>
           </div>
-          <h1 className="text-3xl font-black text-[#E8F0F8]">Sign In</h1>
-          <p className="text-sm text-[#5A7A98] mt-1">เข้าสู่ระบบเพื่อดำเนินการต่อ</p>
+          <h1 className="text-3xl font-black text-[#0f172a]">Sign In</h1>
+          <p className="text-sm text-[#64748b] mt-1">เข้าสู่ระบบเพื่อดำเนินการต่อ</p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="bg-[rgba(6,8,14,0.95)] border border-[rgba(0,207,255,0.15)] rounded-xl p-6 shadow-[0_0_40px_rgba(0,207,255,0.06)]"
+          className="bg-white/95 border border-slate-200 rounded-xl p-6"
         >
           {/* Username / Email */}
           <div className="mb-4">
@@ -308,7 +308,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold tracking-widest text-[#00CFFF]/70 hover:text-[#00CFFF] uppercase transition"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold tracking-widest text-[#b45309]/70 hover:text-[#b45309] uppercase transition"
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
@@ -335,9 +335,9 @@ export default function LoginPage() {
                 }}
                 className="led-check"
               />
-              <span className="text-xs text-[#5A7A98]">Remember me?</span>
+              <span className="text-xs text-[#64748b]">Remember me?</span>
             </label>
-            <Link href="/request-password" className="text-xs text-[#00CFFF]/70 hover:text-[#00CFFF] transition">
+            <Link href="/request-password" className="text-xs text-[#b45309]/70 hover:text-[#b45309] transition">
               Forgot password?
             </Link>
           </div>
@@ -348,7 +348,7 @@ export default function LoginPage() {
             disabled={!!isSubmitDisabled}
             className={`w-full py-2.5 rounded-lg text-sm font-bold transition-all duration-200
               ${isSubmitDisabled
-                ? "bg-[rgba(212,175,55,0.2)] text-[#7A6520] cursor-not-allowed border border-[rgba(212,175,55,0.15)]"
+                ? "bg-slate-200 text-slate-500 cursor-not-allowed"
                 : "btn-gold"
               }`}
           >
@@ -357,9 +357,9 @@ export default function LoginPage() {
 
           {/* Divider */}
           <div className="flex items-center gap-3 my-4">
-            <div className="flex-grow h-px bg-[rgba(0,207,255,0.1)]" />
-            <span className="text-[10px] text-[#3A5A78] tracking-widest uppercase">Don&apos;t have an account?</span>
-            <div className="flex-grow h-px bg-[rgba(0,207,255,0.1)]" />
+            <div className="flex-grow h-px bg-slate-100" />
+            <span className="text-[10px] text-[#94a3b8] tracking-widest uppercase">Don&apos;t have an account?</span>
+            <div className="flex-grow h-px bg-slate-100" />
           </div>
 
           <Link href={`/register?redirect=${redirectUrl}`}>
@@ -373,18 +373,18 @@ export default function LoginPage() {
 
           {/* Google Sign-In */}
           <div className="flex items-center gap-3 my-4">
-            <div className="flex-grow h-px bg-[rgba(0,207,255,0.1)]" />
-            <span className="text-[10px] text-[#3A5A78] tracking-widest uppercase whitespace-nowrap">Sign in with</span>
-            <div className="flex-grow h-px bg-[rgba(0,207,255,0.1)]" />
+            <div className="flex-grow h-px bg-slate-100" />
+            <span className="text-[10px] text-[#94a3b8] tracking-widest uppercase whitespace-nowrap">Sign in with</span>
+            <div className="flex-grow h-px bg-slate-100" />
           </div>
 
           <div className="flex flex-col items-center gap-2">
             <div id="googleBtn" className="w-full flex justify-center" />
             {!isGoogleReady && (
-              <p className="text-xs text-[#3A5A78]">Loading Google Sign-In...</p>
+              <p className="text-xs text-[#94a3b8]">Loading Google Sign-In...</p>
             )}
             {googleError && <p className="text-xs text-red-400 text-center">{googleError}</p>}
-            {isGoogleLoading && <p className="text-xs text-[#5A7A98]">Signing in with Google...</p>}
+            {isGoogleLoading && <p className="text-xs text-[#64748b]">Signing in with Google...</p>}
           </div>
         </form>
       </div>

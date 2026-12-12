@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { IBM_Plex_Sans_Thai } from "next/font/google";
 import "./globals.css";
 
 import TopNavbar from "./components/Topnarbar";
@@ -6,6 +8,13 @@ import Footer from "./components/Footer";
 import { CartProvider } from "./context/CartContext"; // ✅ เพิ่มตรงนี้
 
 import GlobalAuthGuard from "./components/GlobalAuthChecker";
+
+const plex = IBM_Plex_Sans_Thai({
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-plex",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://burithaiteam.com"),
@@ -49,20 +58,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased bg-[#08090d] text-[#E8F0F8]">
-        {/* ✅ ห่อด้วย CartProvider ครอบทั้ง app */}
+    <html lang="th" className={plex.variable}>
+      <body className="antialiased bg-white text-slate-900">
         <CartProvider>
           <GlobalAuthGuard />
-          <header className="fixed top-0 left-0 right-0 z-[1000] bg-[#08090d]/92 backdrop-blur-xl border-b border-[rgba(0,207,255,0.12)]">
-            <TopNavbar />
+          <header className="sticky top-0 z-[1000] bg-white border-b border-slate-200">
+            <Suspense fallback={<div className="h-[68px]" />}>
+              <TopNavbar />
+            </Suspense>
           </header>
-          <main className="pt-[120px] sm:pt-[100px] md:pt-[170px]">
-            {children}
-          </main>
-          <footer>
-            <Footer />
-          </footer>
+          <main>{children}</main>
+          <Footer />
         </CartProvider>
       </body>
     </html>

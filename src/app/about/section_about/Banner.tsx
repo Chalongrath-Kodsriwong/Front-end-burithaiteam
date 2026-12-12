@@ -83,8 +83,8 @@ export default function Promote() {
         {/* ปุ่ม Prev */}
         <button
           onClick={() => carouselRef.current?.decrement()}
-          className="absolute left-2 2xl:-left-10 top-1/2 transform -translate-y-1/2 bg-black/40 hover:bg-black/70 text-yellow-500 p-2 rounded-full z-20 w-10 h-10 hover:text-[rgb(255,215,0)]
-      hover:[text-shadow:0_0_6px_rgb(255,215,0),0_0_12px_rgb(255,215,0),0_0_20px_rgb(212,175,55)] transition-colors duration-300 flex items-center justify-center"
+          className="absolute left-2 2xl:-left-10 top-1/2 transform -translate-y-1/2 bg-black/40 hover:bg-black/70 text-amber-700 p-2 rounded-full z-20 w-10 h-10 hover:text-[#b45309]
+      transition-colors duration-300 flex items-center justify-center"
         >
           ❮
         </button>
@@ -92,8 +92,8 @@ export default function Promote() {
         {/* ปุ่ม Next */}
         <button
           onClick={() => carouselRef.current?.increment()}
-          className="absolute right-2 2xl:-right-10 top-1/2 transform -translate-y-1/2 bg-black/40 hover:bg-black/70 text-yellow-500 p-2 rounded-full z-20 w-10 h-10 hover:text-[rgb(255,215,0)]
-      hover:[text-shadow:0_0_6px_rgb(255,215,0),0_0_12px_rgb(255,215,0),0_0_20px_rgb(212,175,55)] transition-colors duration-300 flex items-center justify-center"
+          className="absolute right-2 2xl:-right-10 top-1/2 transform -translate-y-1/2 bg-black/40 hover:bg-black/70 text-amber-700 p-2 rounded-full z-20 w-10 h-10 hover:text-[#b45309]
+      transition-colors duration-300 flex items-center justify-center"
         >
           ❯
         </button>
@@ -137,7 +137,7 @@ export default function Promote() {
             key={index}
             onClick={() => setSelectedIndex(index)}
             className={`w-3 h-3 rounded-full transition-all duration-300 ${
-              selectedIndex === index ? "bg-yellow-400 shadow-lg shadow-white/70" : "bg-gray-300 hover:bg-yellow-600"
+              selectedIndex === index ? "bg-[#f5b800] shadow-lg shadow-white/70" : "bg-gray-300 hover:bg-[#e0a800]"
             }`}
           ></button>
         ))}

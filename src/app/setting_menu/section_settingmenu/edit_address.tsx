@@ -82,14 +82,14 @@ export default function EditAddress({ user }: { user: any }) {
         <p className="font-semibold">{addr.label || "ที่อยู่"}</p>
         <p>{addr.address_text}</p>
         {(addr.amphoe || addr.district) && (
-          <p className="text-sm text-[#7A9AB8]">
+          <p className="text-sm text-[#475569]">
             {[addr.amphoe, addr.district].filter(Boolean).join(" › ")}
           </p>
         )}
         <p>
           {addr.province || "-"} {addr.postal_code || ""}
         </p>
-        <p className="mt-1 text-sm text-[#7A9AB8]">โทร: {addr.phone || "-"}</p>
+        <p className="mt-1 text-sm text-[#475569]">โทร: {addr.phone || "-"}</p>
       </div>
     );
   }
@@ -289,7 +289,7 @@ export default function EditAddress({ user }: { user: any }) {
   return (
     <div>
       <h1 className="text-xl sm:text-2xl font-bold mb-2">My Address</h1>
-      {/* <p className="text-[#A9C0D6] mb-4">จัดการที่อยู่ของคุณ (user_id: {user?.user_id})</p> */}
+      {/* <p className="text-[#334155] mb-4">จัดการที่อยู่ของคุณ (user_id: {user?.user_id})</p> */}
 
       {errorMsg && (
         <div className="mb-4 rounded-md bg-red-50 border border-red-200 p-3 text-red-700">
@@ -299,10 +299,10 @@ export default function EditAddress({ user }: { user: any }) {
 
       {/* ========================= MOBILE (เหมือนเดิมก่อนหน้า) ========================= */}
       <div className="block md:hidden">
-        <div className="border border-[rgba(0,207,255,0.2)] rounded-md p-4 bg-[#0d0f14]">
+        <div className="border border-slate-200 rounded-md p-4 bg-[#f8fafc]">
           {addresses.length === 0 ? (
             <div className="text-center py-4">
-              <p className="text-[#7A9AB8] mb-4">ยังไม่มีที่อยู่จัดส่งตอนนี้</p>
+              <p className="text-[#475569] mb-4">ยังไม่มีที่อยู่จัดส่งตอนนี้</p>
 
               <button
                 onClick={() => setShowAddPopup(true)}
@@ -332,7 +332,7 @@ export default function EditAddress({ user }: { user: any }) {
 
               {/* ✅ ไปหน้า orderbuy ได้จากมือถือด้วย (ถ้าต้องการคลิกเลือกแล้วไปเลยให้ใส่ใน popup) */}
               <button
-                className="bg-black text-white text-sm px-4 py-2 rounded-md hover:bg-gray-800 ml-0 mt-2 w-full"
+                className="bg-[#0b1424] text-white text-sm px-4 py-2 rounded-md hover:bg-[#1e293b] ml-0 mt-2 w-full"
                 onClick={() => router.push("/orderbuy")}
               >
                 ไปหน้าสั่งซื้อ (ใช้ที่อยู่ที่เลือก)
@@ -343,7 +343,7 @@ export default function EditAddress({ user }: { user: any }) {
           {/* Popup เลือกที่อยู่ (Mobile) */}
           {showPopup && (
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-3">
-              <div className="bg-[#0d0f14] p-4 rounded-md shadow-md w-full max-w-sm max-h-[85vh] overflow-y-auto">
+              <div className="bg-[#f8fafc] p-4 rounded-md shadow-md w-full max-w-sm max-h-[85vh] overflow-y-auto">
                 <h3 className="text-base font-semibold mb-4">เลือกที่อยู่ใหม่</h3>
 
                 {addresses.map((addr) => (
@@ -364,7 +364,7 @@ export default function EditAddress({ user }: { user: any }) {
 
                     <div className="flex gap-2 mt-2">
                       <button
-                        className="bg-yellow-500 text-white text-sm px-3 py-1 rounded-md"
+                        className="bg-[#f5b800] text-[#0b1424] text-sm px-3 py-1 rounded-md"
                         onClick={() => openEditPopup(addr)}
                       >
                         แก้ไข
@@ -418,13 +418,13 @@ export default function EditAddress({ user }: { user: any }) {
 
           <button
             onClick={() => router.push("/orderbuy")}
-            className="bg-black text-white px-4 py-2 rounded-md hover:bg-gray-800"
+            className="bg-[#0b1424] text-white px-4 py-2 rounded-md hover:bg-[#1e293b]"
           >
             ไปหน้าสั่งซื้อ
           </button>
 
           {selectedAddress && (
-            <div className="text-sm text-[#7A9AB8]">
+            <div className="text-sm text-[#475569]">
               ที่อยู่ที่เลือกตอนนี้:{" "}
               <span className="font-semibold">
                 {selectedAddress.label || `#${selectedAddress.id_address}`}
@@ -434,8 +434,8 @@ export default function EditAddress({ user }: { user: any }) {
         </div>
 
         {addresses.length === 0 ? (
-          <div className="border border-[rgba(0,207,255,0.2)] rounded-md p-6 bg-[#0d0f14] text-center">
-            <p className="text-[#7A9AB8] mb-4">ยังไม่มีที่อยู่</p>
+          <div className="border border-slate-200 rounded-md p-6 bg-[#f8fafc] text-center">
+            <p className="text-[#475569] mb-4">ยังไม่มีที่อยู่</p>
             <button
               onClick={() => setShowAddPopup(true)}
               className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700"
@@ -452,8 +452,8 @@ export default function EditAddress({ user }: { user: any }) {
               return (
                 <div
                   key={addr.id_address}
-                  className={`rounded-lg border p-4 bg-[#0d0f14] ${
-                    isSelected ? "border-blue-500 ring-2 ring-blue-200" : "border-[rgba(0,207,255,0.15)]"
+                  className={`rounded-lg border p-4 bg-[#f8fafc] ${
+                    isSelected ? "border-blue-500 ring-2 ring-blue-200" : "border-slate-200"
                   }`}
                 >
                   {/* ✅ คลิกพื้นที่นี้ = เลือก + ไปหน้า orderbuy */}
@@ -484,7 +484,7 @@ export default function EditAddress({ user }: { user: any }) {
                   {/* Actions under each card */}
                   <div className="flex flex-wrap gap-2 mt-4">
                     <button
-                      className="bg-yellow-500 text-white px-3 py-2 rounded-md hover:bg-yellow-600"
+                      className="bg-[#f5b800] text-[#0b1424] px-3 py-2 rounded-md hover:bg-[#e0a800]"
                       onClick={(e) => {
                         e.stopPropagation();
                         openEditPopup(addr);
@@ -513,11 +513,11 @@ export default function EditAddress({ user }: { user: any }) {
       {/* ========================= POPUP ADD ========================= */}
       {showAddPopup && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center z-50 px-4 pt-44 pb-4">
-          <div className="bg-[#0d0f14] p-4 rounded-2xl shadow-2xl w-full max-w-sm max-h-[80vh] overflow-y-auto">
+          <div className="bg-[#f8fafc] p-4 rounded-2xl shadow-2xl w-full max-w-sm max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-semibold">เพิ่มที่อยู่ใหม่</h3>
               <button
-                className="keep-original-btn text-[#5A7A98] hover:text-[#7A9AB8] text-2xl leading-none bg-transparent"
+                className="keep-original-btn text-[#64748b] hover:text-[#475569] text-2xl leading-none bg-transparent"
                 onClick={() => setShowAddPopup(false)}
               >
                 ×
@@ -528,13 +528,13 @@ export default function EditAddress({ user }: { user: any }) {
 
             <div className="flex justify-end mt-4 pt-3 border-t border-gray-100 gap-2">
               <button
-                className="keep-original-btn px-4 py-2 rounded-lg text-white bg-black hover:bg-gray-800 text-sm transition-all duration-200 active:scale-95"
+                className="keep-original-btn px-4 py-2 rounded-lg text-white bg-[#0b1424] hover:bg-[#1e293b] text-sm transition-all duration-200 active:scale-95"
                 onClick={() => { setNewAddress(EMPTY_FIELDS); setShowAddPopup(false); }}
               >
                 ยกเลิก
               </button>
               <button
-                className="keep-original-btn px-5 py-2 rounded-lg bg-yellow-500 text-black hover:bg-yellow-400 text-sm font-medium transition-all duration-200 active:scale-95"
+                className="keep-original-btn px-5 py-2 rounded-lg bg-[#f5b800] text-black hover:bg-[#f5b800] text-sm font-medium transition-all duration-200 active:scale-95"
                 onClick={handleAdd}
               >
                 บันทึก
@@ -547,11 +547,11 @@ export default function EditAddress({ user }: { user: any }) {
       {/* ========================= POPUP EDIT ========================= */}
       {showEditPopup && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center z-50 px-4 pt-44 pb-4">
-          <div className="bg-[#0d0f14] p-4 rounded-2xl shadow-2xl w-full max-w-sm max-h-[80vh] overflow-y-auto">
+          <div className="bg-[#f8fafc] p-4 rounded-2xl shadow-2xl w-full max-w-sm max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-semibold">แก้ไขที่อยู่</h3>
               <button
-                className="keep-original-btn text-[#5A7A98] hover:text-[#7A9AB8] text-2xl leading-none bg-transparent"
+                className="keep-original-btn text-[#64748b] hover:text-[#475569] text-2xl leading-none bg-transparent"
                 onClick={() => setShowEditPopup(false)}
               >
                 ×
@@ -562,7 +562,7 @@ export default function EditAddress({ user }: { user: any }) {
 
             <div className="flex justify-end mt-4 pt-3 border-t border-gray-100 gap-2">
               <button
-                className="keep-original-btn px-4 py-2 rounded-lg text-[#7A9AB8] bg-[#131720] hover:bg-[#131720] text-sm transition-all duration-200 active:scale-95"
+                className="keep-original-btn px-4 py-2 rounded-lg text-[#475569] bg-[#f1f5f9] hover:bg-[#f1f5f9] text-sm transition-all duration-200 active:scale-95"
                 onClick={() => setShowEditPopup(false)}
               >
                 ยกเลิก

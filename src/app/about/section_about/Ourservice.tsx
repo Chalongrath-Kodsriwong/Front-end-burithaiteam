@@ -61,7 +61,7 @@ export default function Ourservice() {
       <div className="mb-10 sm:mb-14">
         <span className="section-eyebrow-led mb-4 justify-start">What We Do</span>
         <h2 className="section-heading mt-3 mb-2">บริการของเรา</h2>
-        <p className="text-sm text-[#5A7A98] mt-2 max-w-md">
+        <p className="text-sm text-[#64748b] mt-2 max-w-md">
           ครบวงจรทุกความต้องการด้านจอ LED ตั้งแต่จัดจำหน่ายจนถึงติดตั้งและดูแลหลังการขาย
         </p>
       </div>
@@ -73,23 +73,23 @@ export default function Ourservice() {
             <div className="flex items-start gap-4">
               <div className="icon-circle-gold">{s.icon}</div>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-[#00CFFF] mb-0.5">
+                <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-[#b45309] mb-0.5">
                   {s.subtitle}
                 </p>
-                <h3 className="font-bold text-sm sm:text-base text-[#E8F0F8] leading-snug">
+                <h3 className="font-bold text-sm sm:text-base text-[#0f172a] leading-snug">
                   {s.title}
                 </h3>
               </div>
             </div>
 
             {/* Divider */}
-            <div className="h-px bg-gradient-to-r from-[rgba(0,207,255,0.3)] to-transparent" />
+            <div className="h-px bg-gradient-to-r from-slate-100 to-transparent" />
 
             {/* Items */}
             <ul className="space-y-2 flex-1">
               {s.items.map((item, j) => (
-                <li key={j} className="flex items-start gap-2.5 text-sm text-[#5A7A98] leading-relaxed">
-                  <span className="text-[#00CFFF] mt-0.5 shrink-0 text-xs font-bold">▸</span>
+                <li key={j} className="flex items-start gap-2.5 text-sm text-[#64748b] leading-relaxed">
+                  <span className="text-[#b45309] mt-0.5 shrink-0 text-xs font-bold">▸</span>
                   <span className="transition-colors">{item}</span>
                 </li>
               ))}

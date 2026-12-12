@@ -58,34 +58,33 @@ export default function DetailOfProductFull({ product }: any) {
   };
 
   return (
-    <div className="bg-[rgba(6,8,14,0.95)] border border-[rgba(0,207,255,0.12)] rounded-xl p-5 sm:p-6">
+    <div>
 
       {/* Section header */}
       <div className="flex items-center gap-3 mb-4">
-        <span className="w-1 h-6 rounded-full bg-[#00CFFF] shadow-[0_0_8px_rgba(0,207,255,0.8)]" />
-        <h3 className="text-base sm:text-lg font-black text-[#E8F0F8] tracking-wide">
+        <h3 className="text-2xl font-bold tracking-tight text-slate-900">
           รายละเอียดสินค้า
         </h3>
       </div>
 
       {/* Description */}
-      <p className="text-sm sm:text-[15px] text-[#7A9AB8] leading-relaxed mb-5 break-words">
+      <p className="max-w-3xl whitespace-pre-line text-[15px] text-slate-700 leading-relaxed mb-8 break-words">
         {description}
       </p>
 
       {/* Spec table */}
       {hasSpecTable && (
-        <div className="mb-5 overflow-x-auto rounded-lg border border-[rgba(0,207,255,0.15)]">
+        <div className="mb-6 max-w-4xl overflow-x-auto rounded-xl border border-slate-200">
           <table className="min-w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-[rgba(0,207,255,0.07)] border-b border-[rgba(0,207,255,0.15)]">
-                <th className="border-r border-[rgba(0,207,255,0.12)] px-4 py-3 text-center text-[10px] font-black tracking-widest text-[#00CFFF] uppercase">
+              <tr className="bg-slate-100 border-b border-slate-200">
+                <th className="border-r border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-900">
                   {specTable?.firstColumnHeader || "Model"}
                 </th>
                 {specTable?.columnHeaders?.map((header, index) => (
                   <th
                     key={`spec-header-${index}`}
-                    className="border-r last:border-r-0 border-[rgba(0,207,255,0.12)] px-4 py-3 text-center text-[10px] font-black tracking-widest text-[#00CFFF] uppercase"
+                    className="border-r last:border-r-0 border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-900"
                   >
                     {header || "-"}
                   </th>
@@ -96,19 +95,17 @@ export default function DetailOfProductFull({ product }: any) {
               {specTable?.rows?.map((row, rowIndex) => (
                 <tr
                   key={`spec-row-${rowIndex}`}
-                  className={`border-b border-[rgba(0,207,255,0.08)] last:border-b-0 transition-colors ${
-                    rowIndex % 2 === 0
-                      ? "bg-transparent"
-                      : "bg-[rgba(0,207,255,0.03)]"
+                  className={`border-b border-slate-200 last:border-b-0 transition-colors ${
+                    rowIndex % 2 === 0 ? "bg-white" : "bg-white"
                   }`}
                 >
-                  <td className="border-r border-[rgba(0,207,255,0.08)] px-4 py-3 text-center text-[#B0CEEA] font-medium text-sm">
+                  <td className="border-r border-slate-200 px-4 py-3 text-left text-slate-600 font-medium text-sm w-[38%] bg-slate-50">
                     {row.label || "-"}
                   </td>
                   {specTable.columnHeaders?.map((_, columnIndex) => (
                     <td
                       key={`spec-row-${rowIndex}-value-${columnIndex}`}
-                      className="border-r last:border-r-0 border-[rgba(0,207,255,0.08)] px-4 py-3 text-center text-[#7A9AB8] text-sm"
+                      className="border-r last:border-r-0 border-slate-200 px-4 py-3 text-left text-slate-900 text-sm"
                     >
                       {row.values?.[columnIndex] || "-"}
                     </td>

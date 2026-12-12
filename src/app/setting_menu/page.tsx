@@ -69,16 +69,16 @@ export default function SettingMenuPage() {
 
   if (loading)
     return (
-      <div className="min-h-screen bg-[#08090d] px-4 py-6 text-sm md:text-base text-[#7A9AB8]">
+      <div className="min-h-screen bg-[#ffffff] px-4 py-6 text-sm md:text-base text-[#475569]">
         กำลังโหลดข้อมูล...
       </div>
     );
 
   return (
-    <div className="setting-menu-theme led-form-scope min-h-screen flex flex-row bg-[#08090d]">
+    <div className="setting-menu-theme led-form-scope min-h-screen flex flex-row bg-[#ffffff]">
       {/* Sidebar */}
-      <div className="w-[118px] sm:w-[136px] md:w-64 shrink-0 bg-[#0d0f14] border-r border-[rgba(0,207,255,0.12)] p-2 sm:p-3 md:p-5">
-        <h2 className="text-sm sm:text-base md:text-xl font-semibold mb-2 sm:mb-3 md:mb-4 text-[#E8F0F8]">ตั้งค่า</h2>
+      <div className="w-[118px] sm:w-[136px] md:w-64 shrink-0 bg-[#f8fafc] border-r border-slate-200 p-2 sm:p-3 md:p-5">
+        <h2 className="text-sm sm:text-base md:text-xl font-semibold mb-2 sm:mb-3 md:mb-4 text-[#0f172a]">ตั้งค่า</h2>
 
         <ul className="space-y-1.5 md:space-y-2">
           <li>
@@ -86,7 +86,7 @@ export default function SettingMenuPage() {
               onClick={() => handleMenuChange("account")}
               className={`w-full text-left text-xs sm:text-sm md:text-base px-2 py-1.5 sm:py-2 rounded ${
                 activeMenu === "account"
-                  ? "keep-original-btn bg-yellow-400 text-black font-semibold"
+                  ? "keep-original-btn bg-[#f5b800] text-black font-semibold"
                   : ""
               }`}
             >
@@ -99,7 +99,7 @@ export default function SettingMenuPage() {
               onClick={() => handleMenuChange("address")}
               className={`w-full text-left text-xs sm:text-sm md:text-base px-2 py-1.5 sm:py-2 rounded ${
                 activeMenu === "address"
-                  ? "keep-original-btn bg-yellow-400 text-black font-semibold"
+                  ? "keep-original-btn bg-[#f5b800] text-black font-semibold"
                   : ""
               }`}
             >
@@ -112,7 +112,7 @@ export default function SettingMenuPage() {
               onClick={() => handleMenuChange("history")}
               className={`w-full text-left text-xs sm:text-sm md:text-base px-2 py-1.5 sm:py-2 rounded ${
                 activeMenu === "history"
-                  ? "keep-original-btn bg-yellow-400 text-black font-semibold"
+                  ? "keep-original-btn bg-[#f5b800] text-black font-semibold"
                   : ""
               }`}
             >

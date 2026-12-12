@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -64,42 +65,47 @@ export default function ProductDetailClient({ id }: ProductDetailClientProps) {
   }, [id, router]);
 
   if (loading) return (
-    <div className="flex items-center justify-center min-h-[40vh] gap-2 text-[#5A7A98]">
-      <span className="w-5 h-5 border-2 border-[#00CFFF] border-t-transparent rounded-full animate-spin" />
+    <div className="flex items-center justify-center min-h-[40vh] gap-2 text-[#64748b]">
+      <span className="w-5 h-5 border-2 border-[#0b1424] border-t-transparent rounded-full animate-spin" />
       กำลังโหลดสินค้า...
     </div>
   );
   if (!product) return (
-    <div className="flex items-center justify-center min-h-[40vh] text-[#5A7A98]">
+    <div className="flex items-center justify-center min-h-[40vh] text-[#64748b]">
       ไม่พบสินค้า
     </div>
   );
 
   return (
-    <section className="relative w-full bg-[#08090d] overflow-hidden">
-      {/* LED grid background */}
-      <div className="absolute inset-0 bg-led-grid opacity-20 pointer-events-none" />
-      <div className="relative z-10 w-full px-4 sm:px-6 md:px-8 py-6 sm:py-8 md:py-10">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
-        <div className="col-span-1 flex justify-center md:justify-start">
+    <section className="mx-auto max-w-7xl px-4 pb-4 pt-6 md:px-8">
+      <nav aria-label="breadcrumb" className="mb-6 flex flex-wrap gap-2 text-sm text-slate-500">
+        <Link href="/" className="hover:text-slate-900">หน้าแรก</Link>
+        <span>/</span>
+        <Link href="/product" className="hover:text-slate-900">สินค้า</Link>
+        {product.category?.name && (
+          <>
+            <span>/</span>
+            <Link href={`/product?category=${encodeURIComponent(product.category.name)}`} className="hover:text-slate-900">
+              {product.category.name}
+            </Link>
+          </>
+        )}
+        <span>/</span>
+        <span className="line-clamp-1 text-slate-900">{product.name}</span>
+      </nav>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14">
+        <div className="min-w-0">
           <ImageProduct product={product} />
         </div>
-
-        <div className="col-span-1 md:col-span-2 space-y-3">
+        <div className="min-w-0 space-y-3">
           <DetailOfProductShort product={product} />
         </div>
-
-        <div className="col-span-1 md:col-span-3 space-y-3">
-          <DetailOfProductFull product={product} />
-        </div>
-
-        <div className="col-span-1 md:col-span-3 mt-2">
-          <SimilarProduct
-            currentProductId={id}
-            currentCategory={product.category?.name ?? ""}
-          />
-        </div>
       </div>
+      <div className="mt-14 space-y-3">
+        <DetailOfProductFull product={product} />
+      </div>
+      <div className="mt-14">
+        <SimilarProduct currentProductId={id} currentCategory={product.category?.name ?? ""} />
       </div>
     </section>
   );

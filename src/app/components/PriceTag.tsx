@@ -51,11 +51,11 @@ export default function PriceTag({ prices = [], finalPrices = [], preorder, best
         : `ลด ${bestDiscount.discountPercent}%`;
     return (
       <div className="mt-1 space-y-0.5">
-        <p className={`${textXs2} text-[#445566] line-through`}>{fmt(bestDiscount.originalPrice)}</p>
+        <p className={`${textXs2} text-[#94a3b8] line-through`}>{fmt(bestDiscount.originalPrice)}</p>
         <div className="flex items-center gap-1.5 flex-wrap">
-          <p className={`font-bold ${textSm2} text-[#D4AF37]`}>{fmt(bestDiscount.finalPrice)}</p>
+          <p className={`font-bold ${textSm2} text-slate-900`}>{fmt(bestDiscount.finalPrice)}</p>
           <span
-            className={`${textXs2} font-bold bg-[rgba(212,175,55,0.2)] border border-[rgba(212,175,55,0.6)] text-[#F5CC40] px-1.5 py-0.5 rounded-sm shadow-[0_0_6px_rgba(212,175,55,0.3)]`}
+            className={`${textXs2} font-semibold bg-red-50 border border-red-200 text-red-700 px-1.5 py-0.5 rounded`}
           >
             {badge}
           </span>
@@ -93,7 +93,7 @@ export default function PriceTag({ prices = [], finalPrices = [], preorder, best
   const textXs = size === "sm" ? "text-[9px]" : size === "lg" ? "text-xs sm:text-sm" : "text-[10px] sm:text-xs";
 
   if (bestPrice === null) {
-    return <p className={`font-bold ${textSm} text-[#D4AF37] mt-1`}>ไม่มีราคา</p>;
+    return <p className={`font-bold ${textSm} text-slate-900 mt-1`}>ไม่มีราคา</p>;
   }
 
   const discountPct = label === "preorder"
@@ -106,7 +106,7 @@ export default function PriceTag({ prices = [], finalPrices = [], preorder, best
     <div className="mt-1 space-y-0.5">
       {/* ราคาเดิม (strikethrough) */}
       {strikePrice && (
-        <p className={`${textXs} text-[#445566] line-through`}>
+        <p className={`${textXs} text-[#94a3b8] line-through`}>
           {fmt(strikePrice)}
           {isMultiPrice && maxOriginal && maxOriginal !== strikePrice
             ? ` - ${fmt(maxOriginal)}`
@@ -116,7 +116,7 @@ export default function PriceTag({ prices = [], finalPrices = [], preorder, best
 
       {/* ราคา best + badge */}
       <div className="flex items-center gap-1.5 flex-wrap">
-        <p className={`font-bold ${textSm} text-[#D4AF37]`}>
+        <p className={`font-bold ${textSm} text-slate-900`}>
           {fmt(bestPrice)}
           {/* ถ้า multi-price และไม่มี discount แสดง range */}
           {!strikePrice && isMultiPrice && maxOriginal && maxOriginal !== bestPrice
@@ -125,12 +125,12 @@ export default function PriceTag({ prices = [], finalPrices = [], preorder, best
         </p>
 
         {discountPct > 0 && (
-          <span className={`${textXs} font-bold bg-[rgba(212,175,55,0.2)] border border-[rgba(212,175,55,0.6)] text-[#F5CC40] px-1.5 py-0.5 rounded-sm shadow-[0_0_6px_rgba(212,175,55,0.3)]`}>
+          <span className={`${textXs} font-semibold bg-red-50 border border-red-200 text-red-700 px-1.5 py-0.5 rounded`}>
             ลด {discountPct}%
           </span>
         )}
         {label === "preorder" && discountPct === 0 && (
-          <span className={`${textXs} font-bold bg-[rgba(212,175,55,0.2)] border border-[rgba(212,175,55,0.6)] text-[#F5CC40] px-1.5 py-0.5 rounded-sm`}>
+          <span className={`${textXs} font-semibold bg-red-50 border border-red-200 text-red-700 px-1.5 py-0.5 rounded`}>
             Preorder
           </span>
         )}

@@ -322,7 +322,7 @@ export default function DetailOfProductShort({ product }: any) {
   if (!product) return <div>กำลังโหลดสินค้า...</div>;
 
   return (
-    <div className="bg-[rgba(6,8,14,0.95)] border border-[rgba(0,207,255,0.15)] rounded-xl p-5 sm:p-6">
+    <div>
 
       {/* Category + Brand */}
       <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -330,33 +330,33 @@ export default function DetailOfProductShort({ product }: any) {
           <span className="led-badge-dot" />
           {product.category?.name ?? "-"}
         </span>
-        <span className="text-[10px] font-bold tracking-widest text-[#D4AF37]/80 uppercase border border-[rgba(212,175,55,0.25)] px-2.5 py-1 rounded-sm">
+        <span className="text-[10px] font-bold tracking-widest text-[#b45309]/80 uppercase border border-amber-200 px-2.5 py-1 rounded-sm">
           {product.brand ?? "-"}
         </span>
       </div>
 
       {/* Product name */}
-      <h2 className="text-xl sm:text-2xl lg:text-[1.75rem] font-black text-[#E8F0F8] mb-2 leading-tight break-words">
+      <h2 className="text-2xl sm:text-[32px] font-bold tracking-tight text-slate-900 mb-3 leading-snug break-words">
         {product.name}
       </h2>
 
       {/* Price */}
-      <div className="mb-5">
-        <span className="text-xs text-[#5A7A98] font-medium block mb-1">ราคา</span>
+      <div className="mb-6 border-y border-slate-200 py-5">
+        <span className="text-sm text-slate-500 block mb-1">ราคา</span>
         {discountedPrice != null ? (
           <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-sm text-[#445566] line-through">
+            <span className="text-sm text-[#94a3b8] line-through">
               ฿ {displayPrice}
             </span>
-            <span className="text-2xl sm:text-3xl font-black text-[#D4AF37]">
+            <span className="text-3xl sm:text-[36px] font-bold text-slate-900">
               ฿ {discountedPrice.toLocaleString()}
             </span>
-            <span className="text-xs font-bold bg-[rgba(212,175,55,0.2)] border border-[rgba(212,175,55,0.6)] text-[#F5CC40] px-2 py-0.5 rounded-sm shadow-[0_0_6px_rgba(212,175,55,0.3)]">
+            <span className="text-xs font-semibold bg-red-50 border border-red-200 text-red-700 px-2 py-0.5 rounded">
               ลด {bestDiscountPct}%
             </span>
           </div>
         ) : (
-          <span className="text-2xl sm:text-3xl font-black text-[#D4AF37]">
+          <span className="text-3xl sm:text-[36px] font-bold text-slate-900">
             ฿ {displayPrice}
           </span>
         )}
@@ -365,7 +365,7 @@ export default function DetailOfProductShort({ product }: any) {
       {/* Variants */}
       {hasVisibleVariant && (
         <div className="mb-5">
-          <div className="text-[10px] font-bold tracking-widest text-[#00CFFF]/60 uppercase mb-2">
+          <div className="text-sm font-semibold text-slate-900 mb-2">
             {product.variants?.[0]?.variant_name || "ตัวเลือกสินค้า"}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -389,18 +389,18 @@ export default function DetailOfProductShort({ product }: any) {
                         ? "สินค้าหมด — สั่งจองล่วงหน้าได้"
                         : undefined
                   }
-                  className={`px-3 py-1.5 text-sm font-semibold rounded-sm border transition-all duration-200 flex items-center gap-1.5
+                  className={`px-4 h-11 text-sm font-semibold rounded-lg border transition-colors flex items-center gap-1.5
                     ${isSelected
-                      ? "border-[#00CFFF] bg-[rgba(0,207,255,0.12)] text-[#00CFFF] shadow-[0_0_10px_rgba(0,207,255,0.2)]"
+                      ? "border-[#0b1424] ring-1 ring-[#0b1424] text-slate-900"
                       : invOutOfStock && invPreorderable
-                        ? "border-[rgba(212,175,55,0.45)] text-[#B99A46] hover:border-[rgba(212,175,55,0.8)] hover:text-[#F5CC40]"
-                        : "border-[rgba(0,207,255,0.2)] text-[#7A9AB8] hover:border-[rgba(0,207,255,0.45)] hover:text-[#B0CEEA]"
+                        ? "border-amber-300 text-[#b45309] hover:border-amber-400 hover:text-[#b45309]"
+                        : "border-slate-200 text-[#475569] hover:border-slate-300 hover:text-[#334155]"
                     }
                     ${invDisabled ? "opacity-40 cursor-not-allowed line-through" : "cursor-pointer"}`}
                 >
                   {inv.inventory_name}
                   {invOutOfStock && invPreorderable && (
-                    <span className="text-[9px] font-bold px-1 py-[1px] rounded-sm bg-[rgba(212,175,55,0.18)] border border-[rgba(212,175,55,0.5)] text-[#F5CC40] whitespace-nowrap">
+                    <span className="text-[9px] font-bold px-1 py-[1px] rounded-sm bg-amber-100 border border-amber-400 text-[#b45309] whitespace-nowrap">
                       จองได้
                     </span>
                   )}
@@ -420,7 +420,7 @@ export default function DetailOfProductShort({ product }: any) {
       <div className="flex items-center mb-5">
         <button
           onClick={decreaseQty}
-          className="w-9 h-9 flex items-center justify-center bg-[rgba(0,207,255,0.06)] border border-[rgba(0,207,255,0.2)] border-r-0 text-[#00CFFF] hover:bg-[rgba(0,207,255,0.15)] rounded-l-sm text-xl font-bold transition"
+          className="w-12 h-12 flex items-center justify-center bg-white border border-slate-300 border-r-0 text-slate-900 hover:bg-slate-50 rounded-l-lg text-xl transition"
         >
           −
         </button>
@@ -428,11 +428,11 @@ export default function DetailOfProductShort({ product }: any) {
           type="text"
           value={quantity}
           readOnly
-          className="w-12 h-9 text-center bg-[rgba(0,207,255,0.04)] border border-[rgba(0,207,255,0.2)] text-[#E8F0F8] text-base font-bold outline-none"
+          className="w-14 h-12 text-center bg-white border border-slate-300 text-slate-900 text-base font-semibold outline-none focus:ring-0"
         />
         <button
           onClick={increaseQty}
-          className="w-9 h-9 flex items-center justify-center bg-[rgba(0,207,255,0.06)] border border-[rgba(0,207,255,0.2)] border-l-0 text-[#00CFFF] hover:bg-[rgba(0,207,255,0.15)] rounded-r-sm text-xl font-bold transition"
+          className="w-12 h-12 flex items-center justify-center bg-white border border-slate-300 border-l-0 text-slate-900 hover:bg-slate-50 rounded-r-lg text-xl transition"
         >
           +
         </button>
@@ -442,10 +442,10 @@ export default function DetailOfProductShort({ product }: any) {
       <div className="flex flex-col gap-3 mb-5">
         {canBuyNormal && (
           <div className="flex flex-col sm:flex-row gap-3">
-            <button onClick={handleBuyNow} className="btn-gold flex-1 text-sm font-bold">
+            <button onClick={handleBuyNow} className="btn-gold flex-1 h-[52px] text-base">
               ซื้อสินค้า
             </button>
-            <button onClick={handleAddToCartClick} className="btn-outline-gold flex-1 text-sm font-bold">
+            <button onClick={handleAddToCartClick} className="flex-1 h-[52px] rounded-lg bg-[#0b1424] text-base font-semibold text-white hover:bg-[#1e293b] transition-colors">
               เพิ่มลงตะกร้า ({quantity})
             </button>
           </div>
@@ -457,9 +457,9 @@ export default function DetailOfProductShort({ product }: any) {
 
         {/* ของหมดแต่เปิดสั่งจอง และยังไม่ได้เลือกตัวเลือก — ชวนให้เลือกก่อน */}
         {!hasSelection && outOfStock && preorderAvailable && (
-          <div className="rounded-xl border border-[rgba(212,175,55,0.45)] bg-[rgba(212,175,55,0.06)] px-4 py-3.5 text-center">
-            <p className="text-sm font-bold text-[#D4AF37]">สินค้าหมด — เปิดให้สั่งจอง (Preorder)</p>
-            <p className="mt-0.5 text-[11px] text-[#7A9AB8]">
+          <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-center">
+            <p className="text-sm font-bold text-[#b45309]">สินค้าหมด — เปิดให้สั่งจอง (Preorder)</p>
+            <p className="mt-0.5 text-[11px] text-[#475569]">
               กดเลือกตัวเลือกที่มีป้าย “จองได้” ด้านบน เพื่อดูราคาและเงื่อนไขการสั่งจอง
             </p>
           </div>
@@ -467,16 +467,16 @@ export default function DetailOfProductShort({ product }: any) {
 
         {/* เลือกตัวเลือกแล้ว ของหมด แต่ยังสั่งจองได้ — อธิบายให้ชัดว่าทำไมยังกดสั่งได้ */}
         {hasSelection && outOfStock && preorderAvailable && (
-          <div className="rounded-xl border border-[rgba(212,175,55,0.45)] bg-[rgba(212,175,55,0.06)] px-4 py-3.5">
+          <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5">
             <div className="flex items-center justify-center gap-2 flex-wrap">
               <span className="rounded-full bg-[#c62222] px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-white">
                 SOLD OUT
               </span>
-              <span className="text-sm font-bold text-[#D4AF37]">
+              <span className="text-sm font-bold text-[#b45309]">
                 ของหมด แต่ยังสั่งจองล่วงหน้าได้
               </span>
             </div>
-            <p className="mt-2 text-center text-[11px] leading-relaxed text-[#7A9AB8]">
+            <p className="mt-2 text-center text-[11px] leading-relaxed text-[#475569]">
               สินค้ารุ่นนี้หมดสต็อกชั่วคราว แต่ยังเปิดให้สั่งจอง (Preorder) ได้
               <br className="hidden sm:block" />
               ขั้นตอน: สั่งจอง → ชำระเงิน → ทางร้านสั่งของเข้า → จัดส่งตามรอบที่แจ้งด้านล่าง
@@ -487,8 +487,8 @@ export default function DetailOfProductShort({ product }: any) {
         {/* สินค้าหมดและไม่เปิด preorder — ซื้อไม่ได้เลย */}
         {outOfStock && !preorderAvailable && (
           <div className="rounded-xl border border-[rgba(239,68,68,0.35)] bg-[rgba(239,68,68,0.07)] px-4 py-3.5 text-center">
-            <p className="text-sm font-bold text-[#FCA5A5]">สินค้าหมดชั่วคราว</p>
-            <p className="mt-0.5 text-[11px] text-[#7A9AB8]">
+            <p className="text-sm font-bold text-[#b91c1c]">สินค้าหมดชั่วคราว</p>
+            <p className="mt-0.5 text-[11px] text-[#475569]">
               ขออภัย สินค้ารุ่นนี้หมดสต็อก กรุณาติดต่อร้านหรือเลือกสินค้าอื่น
             </p>
           </div>
@@ -500,35 +500,35 @@ export default function DetailOfProductShort({ product }: any) {
           <div className="mt-1">
             {/* Separator */}
             <div className="flex items-center gap-3 mb-3">
-              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[rgba(212,175,55,0.5)] to-[rgba(212,175,55,0.5)]" />
-              <span className="text-[11px] font-black tracking-[0.2em] text-[#D4AF37] uppercase whitespace-nowrap">
+              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-amber-300 to-amber-300" />
+              <span className="text-[11px] font-black tracking-[0.2em] text-[#b45309] uppercase whitespace-nowrap">
                 ✦ &nbsp;Preorder&nbsp; ✦
               </span>
-              <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[rgba(212,175,55,0.5)] to-[rgba(212,175,55,0.5)]" />
+              <div className="flex-1 h-px bg-gradient-to-l from-transparent via-amber-300 to-amber-300" />
             </div>
 
             {/* Preorder card */}
-            <div className="relative overflow-hidden rounded-xl border border-[rgba(212,175,55,0.45)] bg-[rgba(212,175,55,0.05)] shadow-[0_0_20px_rgba(212,175,55,0.12)]">
+            <div className="relative overflow-hidden rounded-xl border border-amber-300 bg-amber-50">
               {/* Shimmer top border */}
-              <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-60" />
+              <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#f5b800] to-transparent opacity-60" />
               <div className="p-4 flex flex-col sm:flex-row sm:items-center gap-4">
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-[10px] font-bold tracking-widest text-[#D4AF37]/60 uppercase mb-1.5">
+                  <p className="text-[10px] font-bold tracking-widest text-[#b45309]/60 uppercase mb-1.5">
                     {preorderPrice != null ? "ราคา Preorder พิเศษ" : "ราคาสั่งจอง"}
                   </p>
                   {preorderPrice != null ? (
                     <div className="flex flex-wrap items-baseline gap-2 mb-1.5">
                       {selectedInventory?.price != null && (
-                        <span className="text-sm text-[#445566] line-through">
+                        <span className="text-sm text-[#94a3b8] line-through">
                           ฿{selectedInventory.price.toLocaleString()}
                         </span>
                       )}
-                      <span className="text-2xl font-black text-[#F5CC40]">
+                      <span className="text-2xl font-black text-[#b45309]">
                         ฿{preorderPrice.toLocaleString()}
                       </span>
                       {preorderDiscount != null && preorderDiscount > 0 && (
-                        <span className="text-xs font-black bg-[rgba(212,175,55,0.2)] border border-[rgba(212,175,55,0.6)] text-[#F5CC40] px-2 py-0.5 rounded-sm shadow-[0_0_8px_rgba(212,175,55,0.25)]">
+                        <span className="text-xs font-black bg-amber-100 border border-amber-400 text-[#b45309] px-2 py-0.5 rounded-sm">
                           ลด {preorderDiscount}%
                         </span>
                       )}
@@ -536,16 +536,16 @@ export default function DetailOfProductShort({ product }: any) {
                   ) : (
                     // ไม่ได้ตั้งส่วนลด Preorder ไว้ → จ่ายราคาปกติ ต้องบอกตัวเลขให้ชัด ไม่ปล่อยให้เดา
                     <div className="mb-1.5">
-                      <span className="text-2xl font-black text-[#F5CC40]">
+                      <span className="text-2xl font-black text-[#b45309]">
                         ฿{Number(selectedInventory?.price ?? 0).toLocaleString()}
                       </span>
-                      <span className="ml-2 text-[11px] text-[#7A9AB8]">ราคาเท่าราคาปกติ</span>
+                      <span className="ml-2 text-[11px] text-[#475569]">ราคาเท่าราคาปกติ</span>
                     </div>
                   )}
                   {preorderReleaseDate && (
-                    <p className="text-[11px] text-[#5A7A98]">
+                    <p className="text-[11px] text-[#64748b]">
                       สิ้นสุด&nbsp;
-                      <span className="text-[#7A9AB8] font-medium">
+                      <span className="text-[#475569] font-medium">
                         {new Date(preorderReleaseDate).toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" })}
                       </span>
                     </p>
@@ -556,9 +556,9 @@ export default function DetailOfProductShort({ product }: any) {
                 <button
                   onClick={handlePreorder}
                   className="shrink-0 px-6 py-3 rounded-lg font-black text-sm tracking-wide
-                    bg-gradient-to-r from-[#B8942A] via-[#D4AF37] to-[#B8942A]
-                    text-[#08090d] shadow-[0_0_16px_rgba(212,175,55,0.4)]
-                    hover:shadow-[0_0_24px_rgba(212,175,55,0.6)] hover:brightness-110
+                    bg-[#f5b800] hover:bg-[#e0a800]
+                    text-[#0b1424]
+                    hover:brightness-110
                     active:scale-95 transition-all duration-200"
                 >
                   สั่ง Preorder
@@ -570,22 +570,22 @@ export default function DetailOfProductShort({ product }: any) {
       </div>
 
       {/* Short description */}
-      <p className="text-sm text-[#5A7A98] leading-relaxed mb-4">
+      <p className="text-[15px] text-slate-600 leading-relaxed mb-5">
         {product.short_description ?? "ไม่มีรายละเอียดสินค้า"}
       </p>
 
       {/* Divider */}
-      <div className="border-t border-[rgba(0,207,255,0.08)] mb-4" />
+      <div className="border-t border-slate-200 mb-4" />
 
       {/* Wishlist + Share */}
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={handleAddWishlist}
           disabled={wishlistLoading}
-          className={`flex items-center gap-2 px-4 py-2 rounded-sm text-sm font-medium border transition-all duration-200
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border h-10 transition-all duration-200
             ${wishlistLoading
-              ? "border-[rgba(0,207,255,0.08)] text-[#3A5A78] cursor-not-allowed"
-              : "border-[rgba(0,207,255,0.2)] text-[#7A9AB8] hover:border-[rgba(0,207,255,0.45)] hover:text-[#B0CEEA] hover:bg-[rgba(0,207,255,0.05)]"
+              ? "border-slate-200 text-[#94a3b8] cursor-not-allowed"
+              : "border-slate-200 text-[#475569] hover:border-slate-300 hover:text-[#334155] hover:bg-slate-50"
             }`}
         >
           <Heart className="w-4 h-4" />
@@ -595,47 +595,47 @@ export default function DetailOfProductShort({ product }: any) {
         <div className="relative" ref={shareRef}>
           <button
             onClick={() => setShowShare((v) => !v)}
-            className="flex items-center gap-2 px-4 py-2 rounded-sm text-sm font-medium border border-[rgba(0,207,255,0.2)] text-[#7A9AB8] hover:border-[rgba(0,207,255,0.45)] hover:text-[#B0CEEA] hover:bg-[rgba(0,207,255,0.05)] transition-all duration-200"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border h-10 border-slate-200 text-[#475569] hover:border-slate-300 hover:text-[#334155] hover:bg-slate-50 transition-all duration-200"
           >
             <Share2 className="w-4 h-4" />
             แชร์
           </button>
 
           {showShare && (
-            <div className="absolute bottom-full mb-2 left-0 z-50 bg-[rgba(6,8,14,0.98)] border border-[rgba(0,207,255,0.2)] rounded-xl shadow-xl p-4 w-72">
-              <p className="text-sm font-semibold text-[#E8F0F8] mb-3">แชร์สินค้านี้</p>
+            <div className="absolute bottom-full mb-2 left-0 z-50 bg-white/95 border border-slate-200 rounded-xl shadow-xl p-4 w-72">
+              <p className="text-sm font-semibold text-[#0f172a] mb-3">แชร์สินค้านี้</p>
               <div className="flex gap-4 mb-4">
                 <button onClick={handleShareFacebook} className="flex flex-col items-center gap-1">
                   <div className="w-11 h-11 rounded-full bg-[#1877F2] flex items-center justify-center text-white">
                     <FaFacebook className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] text-[#5A7A98]">Facebook</span>
+                  <span className="text-[10px] text-[#64748b]">Facebook</span>
                 </button>
                 <button onClick={handleShareLine} className="flex flex-col items-center gap-1">
                   <div className="w-11 h-11 rounded-full bg-[#00B900] flex items-center justify-center text-white">
                     <SiLine className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] text-[#5A7A98]">Line</span>
+                  <span className="text-[10px] text-[#64748b]">Line</span>
                 </button>
                 <button onClick={handleShareInstagram} className="flex flex-col items-center gap-1">
                   <div className="w-11 h-11 rounded-full flex items-center justify-center text-white"
                     style={{ background: "linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)" }}>
                     <FaInstagram className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] text-[#5A7A98]">Instagram</span>
+                  <span className="text-[10px] text-[#64748b]">Instagram</span>
                 </button>
                 <button onClick={handleShareWeChat} className="flex flex-col items-center gap-1">
                   <div className="w-11 h-11 rounded-full bg-[#07C160] flex items-center justify-center text-white">
                     <FaWeixin className="w-5 h-5" />
                   </div>
-                  <span className="text-[10px] text-[#5A7A98]">WeChat</span>
+                  <span className="text-[10px] text-[#64748b]">WeChat</span>
                 </button>
               </div>
-              <div className="flex items-center gap-2 bg-[rgba(0,207,255,0.05)] rounded-lg px-3 py-2 border border-[rgba(0,207,255,0.15)]">
-                <span className="text-xs text-[#5A7A98] flex-1 truncate">{productUrl}</span>
+              <div className="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-2 border border-slate-200">
+                <span className="text-xs text-[#64748b] flex-1 truncate">{productUrl}</span>
                 <button
                   onClick={handleCopyUrl}
-                  className="flex items-center gap-1 text-xs font-medium whitespace-nowrap text-[#00CFFF] hover:text-white"
+                  className="flex items-center gap-1 text-xs font-medium whitespace-nowrap text-[#b45309] hover:text-white"
                 >
                   {copied ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3" />}
                   {copied ? "คัดลอกแล้ว" : "คัดลอก"}
