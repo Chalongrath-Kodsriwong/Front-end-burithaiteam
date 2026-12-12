@@ -89,7 +89,7 @@ export default function NavUserMenu({
   return (
     <div
       ref={menuRef}
-      className="relative ml-1 flex h-11 cursor-pointer select-none items-center gap-2 rounded-lg px-2 hover:bg-slate-100"
+      className="relative ml-1 flex h-11 cursor-pointer select-none items-center gap-2 rounded-lg px-2 hover:bg-white/10"
       onClick={() => setIsUserMenuOpen((prev) => !prev)}
     >
       {avatarUrl ? (
@@ -103,15 +103,15 @@ export default function NavUserMenu({
           onError={() => setAvatarUrl(null)}
         />
       ) : (
-        <UserCircle size={26} className="text-slate-700" />
+        <UserCircle size={26} className="text-slate-200" />
       )}
 
       <div className="hidden items-center gap-1 max-w-[140px] sm:flex">
-        <span className="inline text-sm font-medium text-slate-900 truncate">
+        <span className="inline text-sm font-medium text-white truncate">
           {username}
         </span>
         <svg
-          className={`w-3 h-3 text-slate-500 transition-transform duration-200 ${isUserMenuOpen ? "rotate-180" : ""}`}
+          className={`w-3 h-3 text-slate-300 transition-transform duration-200 ${isUserMenuOpen ? "rotate-180" : ""}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"

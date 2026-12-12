@@ -9,7 +9,7 @@
 ═══════════════════════════════════════════════ */
 :root {
   /* LED panel dark base */
-  --bg-base:    #ffffff;
+  --bg-base: #f3f5f8;
   --bg-surface: #f8fafc;
   --bg-raised:  #f1f5f9;
   --bg-card:    #ffffff;

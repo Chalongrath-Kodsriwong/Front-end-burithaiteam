@@ -154,9 +154,9 @@ export function ThaiAddressInput({ value, onChange, db }: ThaiAddressInputProps)
   }
 
   const inputClass =
-    "border border-slate-200 rounded-lg px-2.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-slate-300 focus:border-transparent transition bg-[#f8fafc] text-[#0f172a] placeholder:text-[#94a3b8] text-sm";
+    "border border-slate-200 rounded-lg px-2.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-slate-300 focus:border-transparent transition bg-white text-[#0f172a] placeholder:text-[#94a3b8] text-sm";
   const dropdownClass =
-    "absolute z-30 w-full bg-[#f8fafc] border border-slate-200 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1";
+    "absolute z-30 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-48 overflow-y-auto mt-1";
   const dropdownItemClass =
     "px-3 py-2 hover:bg-slate-100 cursor-pointer text-sm text-[#0f172a] border-b border-slate-200 last:border-0";
 

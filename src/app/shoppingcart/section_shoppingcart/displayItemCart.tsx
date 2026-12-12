@@ -245,7 +245,7 @@ export default function DisplayItemCart() {
 
             {/* Product image */}
             <Link href={`/detail_product/${product.id}`} className="shrink-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-[#ffffff] border border-slate-200">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-transparent border border-slate-200">
                 <img
                   src={product.avatar}
                   alt={product.name}

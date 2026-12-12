@@ -89,7 +89,7 @@ export default function TopNavbar() {
   }, [isMobileMenuOpen]);
 
   const iconBtn =
-    "relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-900 hover:bg-slate-100 transition-colors";
+    "relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 transition-colors";
 
   return (
     <nav aria-label="เมนูหลัก">
@@ -113,7 +113,7 @@ export default function TopNavbar() {
             className="h-9 w-auto md:h-11"
             priority
           />
-          <span className="text-lg font-bold tracking-tight text-slate-900 md:text-xl">BuriThaiTeam</span>
+          <span className="text-lg font-bold tracking-tight text-white md:text-xl">BuriThaiTeam</span>
         </Link>
 
         <ul className="hidden items-center gap-7 text-[15px] font-medium xl:flex">
@@ -123,7 +123,7 @@ export default function TopNavbar() {
                 href={href}
                 aria-current={isActive(href) ? "page" : undefined}
                 className={`whitespace-nowrap py-2 transition-colors ${
-                  isActive(href) ? "text-[#b45309]" : "text-slate-900 hover:text-[#b45309]"
+                  isActive(href) ? "text-[#f5b800]" : "text-slate-200 hover:text-white"
                 }`}
               >
                 {label}
@@ -147,7 +147,7 @@ export default function TopNavbar() {
           >
             <ShoppingCart className="h-[22px] w-[22px]" strokeWidth={1.8} />
             {totalItems > 0 && (
-              <span className="absolute right-1 top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#0b1424] px-1 text-[11px] font-semibold text-white">
+              <span className="absolute right-1 top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#f5b800] px-1 text-[11px] font-semibold text-[#0b1424]">
                 {totalItems}
               </span>
             )}
@@ -156,7 +156,7 @@ export default function TopNavbar() {
           {!isLoggedIn ? (
             <Link
               href="/login"
-              className="ml-2 hidden h-11 items-center whitespace-nowrap rounded-lg border border-slate-900 px-4 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 sm:inline-flex"
+              className="ml-2 hidden h-11 items-center whitespace-nowrap rounded-lg bg-[#f5b800] px-4 text-sm font-semibold text-[#0b1424] transition-colors hover:bg-[#e0a800] sm:inline-flex"
             >
               เข้าสู่ระบบ
             </Link>
@@ -178,15 +178,15 @@ export default function TopNavbar() {
 
       {/* แถบหมวดหมู่ */}
       {categories.length > 0 && (
-        <div className="mx-auto hidden max-w-7xl px-8 pb-2.5 md:block">
+        <div className="hidden border-t border-white/10 bg-[#111c30] md:block"><div className="mx-auto max-w-7xl px-8 py-2">
           <ul className="flex flex-wrap gap-1.5 text-sm">
             <li>
               <Link
                 href="/product"
                 className={`inline-block rounded-full px-3 py-1.5 transition-colors ${
                   pathname === "/product" && !activeCategory
-                    ? "bg-slate-100 font-medium text-slate-900"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    ? "bg-white/15 font-medium text-white"
+                    : "text-slate-300 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 ทั้งหมด
@@ -198,8 +198,8 @@ export default function TopNavbar() {
                   href={`/product?category=${encodeURIComponent(cat)}`}
                   className={`inline-block rounded-full px-3 py-1.5 transition-colors ${
                     activeCategory === cat
-                      ? "bg-slate-100 font-medium text-slate-900"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                      ? "bg-white/15 font-medium text-white"
+                      : "text-slate-300 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   {cat}
@@ -207,7 +207,7 @@ export default function TopNavbar() {
               </li>
             ))}
           </ul>
-        </div>
+        </div></div>
       )}
 
       {/* เมนูมือถือ (ลิ้นชักซ้าย) */}
@@ -219,10 +219,10 @@ export default function TopNavbar() {
             aria-label="ปิดเมนู"
             onClick={() => setIsMobileMenuOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 flex w-[84%] max-w-[340px] flex-col overflow-y-auto bg-white shadow-xl">
+          <div className="absolute inset-y-0 left-0 flex w-[84%] max-w-[340px] flex-col overflow-y-auto bg-white text-slate-900 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
               <span className="text-lg font-bold">เมนู</span>
-              <button type="button" className={iconBtn} aria-label="ปิดเมนู" onClick={() => setIsMobileMenuOpen(false)}>
+              <button type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-900 hover:bg-slate-100" aria-label="ปิดเมนู" onClick={() => setIsMobileMenuOpen(false)}>
                 <X className="h-6 w-6" />
               </button>
             </div>

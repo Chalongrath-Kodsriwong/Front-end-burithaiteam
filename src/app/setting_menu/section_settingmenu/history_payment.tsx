@@ -144,7 +144,7 @@ export default function OrderHistoryPage({ user }: { user?: any }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc]">
+    <div className="min-h-screen bg-white">
       <div className="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <h1 className="text-2xl md:text-3xl font-extrabold">ประวัติการสั่งซื้อ</h1>
@@ -231,7 +231,7 @@ export default function OrderHistoryPage({ user }: { user?: any }) {
               {/* Shipping */}
               <div className="mt-3 sm:mt-4">
                 <div className="font-semibold text-sm sm:text-base">ที่อยู่จัดส่ง</div>
-                <pre className="whitespace-pre-wrap break-words bg-[#f8fafc] border border-slate-200 p-2.5 sm:p-3 mt-2 text-xs sm:text-sm">
+                <pre className="whitespace-pre-wrap break-words bg-white border border-slate-200 p-2.5 sm:p-3 mt-2 text-xs sm:text-sm">
                   {o.shipping_address || "-"}
                 </pre>
               </div>
@@ -244,7 +244,7 @@ export default function OrderHistoryPage({ user }: { user?: any }) {
                   {(o.order_items || []).map((it: any) => (
                     <div
                       key={it.id_orderitem}
-                      className="flex items-start gap-3 sm:gap-4 border border-slate-200 bg-[#f8fafc] p-3 sm:p-4"
+                      className="flex items-start gap-3 sm:gap-4 border border-slate-200 bg-white p-3 sm:p-4"
                     >
                       <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#f1f5f9] border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
                         {it.product_image ? (

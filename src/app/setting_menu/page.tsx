@@ -69,15 +69,15 @@ export default function SettingMenuPage() {
 
   if (loading)
     return (
-      <div className="min-h-screen bg-[#ffffff] px-4 py-6 text-sm md:text-base text-[#475569]">
+      <div className="min-h-screen bg-transparent px-4 py-6 text-sm md:text-base text-[#475569]">
         กำลังโหลดข้อมูล...
       </div>
     );
 
   return (
-    <div className="setting-menu-theme led-form-scope min-h-screen flex flex-row bg-[#ffffff]">
+    <div className="setting-menu-theme led-form-scope min-h-screen flex flex-row bg-transparent">
       {/* Sidebar */}
-      <div className="w-[118px] sm:w-[136px] md:w-64 shrink-0 bg-[#f8fafc] border-r border-slate-200 p-2 sm:p-3 md:p-5">
+      <div className="w-[118px] sm:w-[136px] md:w-64 shrink-0 bg-white border-r border-slate-200 p-2 sm:p-3 md:p-5">
         <h2 className="text-sm sm:text-base md:text-xl font-semibold mb-2 sm:mb-3 md:mb-4 text-[#0f172a]">ตั้งค่า</h2>
 
         <ul className="space-y-1.5 md:space-y-2">

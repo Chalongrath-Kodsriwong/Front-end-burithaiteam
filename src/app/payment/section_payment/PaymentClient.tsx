@@ -283,7 +283,7 @@ export default function PaymentPage() {
   // ร้านไม่ได้เปิดบัญชีรับเงิน → ไม่ให้เห็น QR / อัปโหลดสลิป
   if (promptPayStatus !== "active") {
     return (
-      <div className="relative min-h-screen bg-[#ffffff] overflow-hidden">
+      <div className="relative min-h-screen bg-transparent overflow-hidden">
         <div className="absolute inset-0 bg-led-grid opacity-15 pointer-events-none" />
         <div className="relative z-10 max-w-md mx-auto px-4 py-16 text-center">
           {promptPayStatus === "loading" ? (
@@ -305,7 +305,7 @@ export default function PaymentPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#ffffff] overflow-hidden">
+    <div className="relative min-h-screen bg-transparent overflow-hidden">
       {/* LED grid background ให้เข้าธีมเดียวกับหน้าอื่น */}
       <div className="absolute inset-0 bg-led-grid opacity-15 pointer-events-none" />
 
@@ -323,7 +323,7 @@ export default function PaymentPage() {
         )}
 
         {/* Card: QR + PromptPay info */}
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-[#f8fafc] shadow-sm overflow-hidden">
+        <div className="mt-4 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="relative px-4 py-3 bg-gradient-to-r from-[#213660] to-[#213660]">
             <div className="flex items-center justify-center">
               <div className="flex items-center gap-3">
@@ -448,7 +448,7 @@ export default function PaymentPage() {
         {/* ─── Popup: QR expired ─────────────────────────────────────────────── */}
         {isPopupOpen && (
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-            <div className="mx-4 w-full max-w-md bg-[#f8fafc] border border-slate-200 text-[#0f172a] p-4 sm:p-6 rounded-xl shadow-xl">
+            <div className="mx-4 w-full max-w-md bg-white border border-slate-200 text-[#0f172a] p-4 sm:p-6 rounded-xl shadow-xl">
               <h2 className="text-base sm:text-xl font-semibold mb-4 break-words">{popupMessage}</h2>
               <div className="flex flex-col-reverse sm:flex-row justify-center gap-2 sm:gap-4">
                 <Link href="/shoppingcart">
@@ -470,7 +470,7 @@ export default function PaymentPage() {
         {/* ─── Modal: อัปโหลดสลิป (fallback) ────────────────────────────────── */}
         {isModalOpen && (
           <div className="fixed inset-0 flex items-center justify-center z-40 bg-black bg-opacity-50">
-            <div className="mx-4 w-full max-w-md bg-[#f8fafc] border border-slate-200 text-[#0f172a] p-4 sm:p-6 rounded-xl shadow-xl">
+            <div className="mx-4 w-full max-w-md bg-white border border-slate-200 text-[#0f172a] p-4 sm:p-6 rounded-xl shadow-xl">
               <h2 className="text-lg sm:text-xl font-semibold mb-4">อัปโหลดสลิป</h2>
               {uploadError && <div className="text-red-500 text-sm mb-4 break-words">{uploadError}</div>}
               <div className="relative w-full">
@@ -505,7 +505,7 @@ export default function PaymentPage() {
         {/* ─── Processing overlay ─────────────────────────────────────────────── */}
         {isProcessing && (
           <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-            <div className="mx-4 w-full max-w-sm bg-[#f8fafc] border border-slate-200 text-[#0f172a] p-4 sm:p-6 rounded-xl shadow-xl">
+            <div className="mx-4 w-full max-w-sm bg-white border border-slate-200 text-[#0f172a] p-4 sm:p-6 rounded-xl shadow-xl">
               <h2 className="text-lg sm:text-xl font-semibold mb-3">กำลังประมวลผล...</h2>
               <p className="text-sm sm:text-base leading-relaxed">กำลังอัปโหลดสลิปและตรวจสอบข้อมูล กรุณารอสักครู่</p>
             </div>

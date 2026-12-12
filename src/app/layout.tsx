@@ -59,10 +59,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th" className={plex.variable}>
-      <body className="antialiased bg-white text-slate-900">
+      <body className="antialiased bg-[#f3f5f8] text-slate-900">
         <CartProvider>
           <GlobalAuthGuard />
-          <header className="sticky top-0 z-[1000] bg-white border-b border-slate-200">
+          <header className="sticky top-0 z-[1000] bg-[#0b1424] text-white">
             <Suspense fallback={<div className="h-[68px]" />}>
               <TopNavbar />
             </Suspense>

@@ -299,7 +299,7 @@ export default function EditAddress({ user }: { user: any }) {
 
       {/* ========================= MOBILE (เหมือนเดิมก่อนหน้า) ========================= */}
       <div className="block md:hidden">
-        <div className="border border-slate-200 rounded-md p-4 bg-[#f8fafc]">
+        <div className="border border-slate-200 rounded-md p-4 bg-white">
           {addresses.length === 0 ? (
             <div className="text-center py-4">
               <p className="text-[#475569] mb-4">ยังไม่มีที่อยู่จัดส่งตอนนี้</p>
@@ -343,7 +343,7 @@ export default function EditAddress({ user }: { user: any }) {
           {/* Popup เลือกที่อยู่ (Mobile) */}
           {showPopup && (
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-3">
-              <div className="bg-[#f8fafc] p-4 rounded-md shadow-md w-full max-w-sm max-h-[85vh] overflow-y-auto">
+              <div className="bg-white p-4 rounded-md shadow-md w-full max-w-sm max-h-[85vh] overflow-y-auto">
                 <h3 className="text-base font-semibold mb-4">เลือกที่อยู่ใหม่</h3>
 
                 {addresses.map((addr) => (
@@ -434,7 +434,7 @@ export default function EditAddress({ user }: { user: any }) {
         </div>
 
         {addresses.length === 0 ? (
-          <div className="border border-slate-200 rounded-md p-6 bg-[#f8fafc] text-center">
+          <div className="border border-slate-200 rounded-md p-6 bg-white text-center">
             <p className="text-[#475569] mb-4">ยังไม่มีที่อยู่</p>
             <button
               onClick={() => setShowAddPopup(true)}
@@ -452,7 +452,7 @@ export default function EditAddress({ user }: { user: any }) {
               return (
                 <div
                   key={addr.id_address}
-                  className={`rounded-lg border p-4 bg-[#f8fafc] ${
+                  className={`rounded-lg border p-4 bg-white ${
                     isSelected ? "border-blue-500 ring-2 ring-blue-200" : "border-slate-200"
                   }`}
                 >
@@ -513,7 +513,7 @@ export default function EditAddress({ user }: { user: any }) {
       {/* ========================= POPUP ADD ========================= */}
       {showAddPopup && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center z-50 px-4 pt-44 pb-4">
-          <div className="bg-[#f8fafc] p-4 rounded-2xl shadow-2xl w-full max-w-sm max-h-[80vh] overflow-y-auto">
+          <div className="bg-white p-4 rounded-2xl shadow-2xl w-full max-w-sm max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-semibold">เพิ่มที่อยู่ใหม่</h3>
               <button
@@ -547,7 +547,7 @@ export default function EditAddress({ user }: { user: any }) {
       {/* ========================= POPUP EDIT ========================= */}
       {showEditPopup && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center z-50 px-4 pt-44 pb-4">
-          <div className="bg-[#f8fafc] p-4 rounded-2xl shadow-2xl w-full max-w-sm max-h-[80vh] overflow-y-auto">
+          <div className="bg-white p-4 rounded-2xl shadow-2xl w-full max-w-sm max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-semibold">แก้ไขที่อยู่</h3>
               <button

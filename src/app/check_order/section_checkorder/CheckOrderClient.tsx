@@ -120,16 +120,16 @@ const CheckOrderPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#ffffff]">
+    <div className="min-h-screen bg-transparent">
       <div className="max-w-5xl mx-auto px-4 md:px-6 py-8">
-        <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <h1 className="text-2xl md:text-3xl font-bold">ที่อยู่การจัดส่ง</h1>
           <div className="mt-4 text-base md:text-lg text-[#334155] whitespace-pre-wrap">
             {loading ? "กําลังโหลด..." : order?.shipping_address || "-"}
           </div>
         </div>
 
-        <div className="mt-8 rounded-xl border border-slate-200 bg-[#f8fafc] p-6 md:p-8 shadow-sm">
+        <div className="mt-8 rounded-xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm">
           <div className="text-center">
             <div className="text-2xl md:text-3xl font-bold">สถานะสินค้า</div>
             <div className="mt-3 text-lg md:text-xl font-semibold text-amber-700">
@@ -163,7 +163,7 @@ const CheckOrderPage = () => {
                   className="rounded-lg border border-slate-200 bg-[#f1f5f9] p-4 md:p-5"
                 >
                   <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6">
-                    <div className="w-full md:w-40 h-40 bg-[#f8fafc] border border-slate-200 overflow-hidden flex items-center justify-center rounded">
+                    <div className="w-full md:w-40 h-40 bg-white border border-slate-200 overflow-hidden flex items-center justify-center rounded">
                       {it?.product_image ? (
                         <img
                           src={it.product_image}
@@ -204,7 +204,7 @@ const CheckOrderPage = () => {
           </div>
         </div>
 
-        <div className="mt-8 rounded-xl border border-slate-200 bg-[#f8fafc] p-6 md:p-8 shadow-sm">
+        <div className="mt-8 rounded-xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm">
           <div className="text-center text-2xl md:text-3xl font-bold">ข้อมูลการจัดส่ง</div>
 
           <div className="mt-6 text-base md:text-xl">

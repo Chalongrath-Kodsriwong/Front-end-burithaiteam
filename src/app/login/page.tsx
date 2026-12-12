@@ -255,7 +255,7 @@ export default function LoginPage() {
   const isSubmitDisabled = isLoading || !identifier || !password || !!(lockedUntil && lockedUntil > Date.now());
 
   return (
-    <section className="relative min-h-[calc(100vh-80px)] flex items-center justify-center bg-[#ffffff] overflow-hidden py-12 px-4">
+    <section className="relative min-h-[calc(100vh-80px)] flex items-center justify-center bg-transparent overflow-hidden py-12 px-4">
       {/* LED grid background */}
       <div className="absolute inset-0 bg-led-grid opacity-15 pointer-events-none" />
       {/* Cyan glow */}

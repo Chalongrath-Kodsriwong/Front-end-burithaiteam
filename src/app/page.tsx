@@ -47,15 +47,15 @@ const brands = [
   { name: "Mooncell", img: "/image/brandsupport/Mooncell.png" },
 ];
 
-function SectionHeader({ title, sub, href, linkText }: { title: string; sub?: string; href?: string; linkText?: string }) {
+function SectionHeader({ title, sub, href, linkText, dark = false }: { title: string; sub?: string; href?: string; linkText?: string; dark?: boolean }) {
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">{title}</h2>
-        {sub && <p className="mt-1.5 text-slate-600">{sub}</p>}
+        <h2 className={`text-2xl font-bold tracking-tight sm:text-[28px] ${dark ? "text-white" : "text-slate-900"}`}>{title}</h2>
+        {sub && <p className={`mt-1.5 ${dark ? "text-slate-300" : "text-slate-600"}`}>{sub}</p>}
       </div>
       {href && (
-        <Link href={href} className="inline-flex items-center gap-1 font-semibold text-[#b45309] hover:underline">
+        <Link href={href} className={`inline-flex items-center gap-1 font-semibold hover:underline ${dark ? "text-[#f5b800]" : "text-[#b45309]"}`}>
           {linkText ?? "ดูทั้งหมด"} <ArrowRight className="h-4 w-4" />
         </Link>
       )}
@@ -103,9 +103,9 @@ export default function Home() {
   const heroImage = projects.find((p) => p.url?.[0])?.url?.[0];
 
   return (
-    <div className="bg-white">
+    <div>
       {/* ── Hero ── */}
-      <section className="bg-[#0b1424] text-white">
+      <section className="bg-gradient-to-b from-[#111c30] to-[#0b1424] text-white">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:px-8 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div className="flex flex-col gap-6">
             <div className="text-xs font-semibold tracking-[0.14em] text-[#f5b800] sm:text-[13px]">
@@ -204,24 +204,24 @@ export default function Home() {
       </section>
 
       {/* ── Services ── */}
-      <section className="mt-16 border-y border-slate-200 bg-slate-50 md:mt-20">
+      <section className="mt-16 bg-[#0b1424] text-white md:mt-20">
         <div className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">มากกว่าร้านขายอุปกรณ์</h2>
-          <p className="mt-2 max-w-2xl text-slate-600 sm:text-lg">
+          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-[28px]">มากกว่าร้านขายอุปกรณ์</h2>
+          <p className="mt-2 max-w-2xl text-slate-300 sm:text-lg">
             ทีมช่างของเราดูแลตั้งแต่เลือกสเปก ประกอบ ติดตั้ง จนถึงซ่อมบำรุง
           </p>
           <div className="mt-9 grid gap-5 md:grid-cols-3">
             {services.map((s) => (
-              <div key={s.no} className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-7">
-                <div className="font-mono text-sm text-[#b45309]">{s.no}</div>
-                <h3 className="text-lg font-semibold text-slate-900">{s.title}</h3>
-                <p className="leading-relaxed text-slate-600">{s.text}</p>
+              <div key={s.no} className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#16233a] p-7">
+                <div className="font-mono text-sm text-[#f5b800]">{s.no}</div>
+                <h3 className="text-lg font-semibold text-white">{s.title}</h3>
+                <p className="leading-relaxed text-slate-300">{s.text}</p>
               </div>
             ))}
           </div>
           <Link
             href="/design"
-            className="mt-8 inline-flex items-center gap-1.5 font-semibold text-[#b45309] hover:underline"
+            className="mt-8 inline-flex items-center gap-1.5 font-semibold text-[#f5b800] hover:underline"
           >
             ลองออกแบบขนาดจอ LED ด้วยตัวเอง <ArrowRight className="h-4 w-4" />
           </Link>
@@ -240,23 +240,25 @@ export default function Home() {
 
       {/* ── Projects ── */}
       {projects.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-16 md:px-8 md:pt-20">
-          <SectionHeader title="ผลงานที่ผ่านมา" sub="งานติดตั้งและงานเช่าจอ LED จากทีม BuriThaiTeam" />
+        <section className="mt-16 bg-[#0b1424] md:mt-20">
+          <div className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20">
+          <SectionHeader dark title="ผลงานที่ผ่านมา" sub="งานติดตั้งและงานเช่าจอ LED จากทีม BuriThaiTeam" />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {projects.slice(0, 6).map((p) => (
               <figure key={p.id} className="flex flex-col gap-3">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-100">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-800">
                   {p.url?.[0] && (
                     <Image src={p.url[0]} alt={p.name} fill sizes="(min-width: 1024px) 400px, 100vw" className="object-cover" unoptimized />
                   )}
                 </div>
                 <figcaption>
-                  <div className="font-semibold text-slate-900">{p.name}</div>
-                  {p.category_name && <div className="text-sm text-slate-500">{p.category_name}</div>}
+                  <div className="font-semibold text-white">{p.name}</div>
+                  {p.category_name && <div className="text-sm text-slate-400">{p.category_name}</div>}
                 </figcaption>
               </figure>
             ))}
           </div>
+        </div>
         </section>
       )}
 

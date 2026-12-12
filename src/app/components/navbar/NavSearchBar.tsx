@@ -73,7 +73,7 @@ export default function NavSearchBar() {
       <label htmlFor={inputId} className="sr-only">
         ค้นหาสินค้า
       </label>
-      <div className="flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white pl-3.5 pr-1 transition-colors focus-within:border-slate-900">
+      <div className="flex h-11 items-center gap-2 rounded-lg border border-transparent bg-white pl-3.5 pr-1 transition-colors focus-within:border-[#f5b800]">
         <Search className="h-[18px] w-[18px] shrink-0 text-slate-500" aria-hidden="true" />
         <input
           id={inputId}
@@ -87,7 +87,7 @@ export default function NavSearchBar() {
         />
         <button
           type="submit"
-          className="h-9 shrink-0 rounded-md bg-[#0b1424] px-3.5 text-sm font-semibold text-white hover:bg-[#1e293b]"
+          className="h-9 shrink-0 rounded-md bg-[#f5b800] px-3.5 text-sm font-semibold text-[#0b1424] hover:bg-[#e0a800]"
         >
           ค้นหา
         </button>

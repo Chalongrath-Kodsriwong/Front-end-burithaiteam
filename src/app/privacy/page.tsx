@@ -3,7 +3,7 @@ import React from "react";
 export default function PrivacyPage() {
   return (
     <div className="w-full bg-[#f1f5f9] px-4 py-8 md:py-10">
-      <div className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-[#f8fafc] p-5 shadow-sm md:p-8">
+      <div className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
         <h1 className="text-2xl font-bold text-[#0f172a] md:text-3xl">
           นโยบายความเป็นส่วนตัว
         </h1>

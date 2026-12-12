@@ -148,7 +148,7 @@ export default function WishlistPage() {
       )}
 
       {items.length === 0 ? (
-        <div className="bg-[#f8fafc] border rounded-lg p-6 text-center">
+        <div className="bg-white border rounded-lg p-6 text-center">
           <p className="text-[#475569] mb-4">ยังไม่มีสินค้าใน Wishlist</p>
           <Link
             href="/"
@@ -165,7 +165,7 @@ export default function WishlistPage() {
             return (
               <div
                 key={p.id}
-                className="bg-[#f8fafc] border rounded-lg overflow-hidden shadow-sm"
+                className="bg-white border rounded-lg overflow-hidden shadow-sm"
               >
                 <div className="flex flex-col sm:flex-row">
                   {/* Image */}
@@ -247,7 +247,7 @@ export default function WishlistPage() {
           onClick={closeDeleteConfirm} // คลิกฉากหลัง = ปิด
         >
           <div
-            className="w-full max-w-md rounded-xl bg-[#f8fafc] p-5 shadow-lg"
+            className="w-full max-w-md rounded-xl bg-white p-5 shadow-lg"
             onClick={(e) => e.stopPropagation()} // กันคลิกทะลุ
           >
             <h3 className="text-lg font-semibold">ยืนยันการลบ</h3>
@@ -266,7 +266,7 @@ export default function WishlistPage() {
                 className={`px-4 py-2 rounded-md border text-sm ${
                   deleting
                     ? "bg-[#f1f5f9] text-[#94a3b8] cursor-not-allowed"
-                    : "bg-[#f8fafc] hover:bg-[#f1f5f9]"
+                    : "bg-white hover:bg-[#f1f5f9]"
                 }`}
               >
                 No

@@ -96,7 +96,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <section className="relative min-h-[calc(100vh-80px)] flex items-center justify-center bg-[#ffffff] overflow-hidden py-12 px-4">
+    <section className="relative min-h-[calc(100vh-80px)] flex items-center justify-center bg-transparent overflow-hidden py-12 px-4">
       {/* LED grid background */}
       <div className="absolute inset-0 bg-led-grid opacity-15 pointer-events-none" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full pointer-events-none glow-orb-cyan opacity-25" />

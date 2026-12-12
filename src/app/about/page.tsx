@@ -6,9 +6,9 @@ import Ourmission from "./section_about/Ourmission";
 
 export default function AboutPage() {
   return (
-    <main className="overflow-x-hidden bg-[#ffffff]">
+    <main className="overflow-x-hidden bg-transparent">
       {/* Page hero header */}
-      <div className="relative bg-[#f8fafc] border-b border-slate-200 py-12 sm:py-16 px-4 overflow-hidden">
+      <div className="relative bg-white border-b border-slate-200 py-12 sm:py-16 px-4 overflow-hidden">
         <div className="absolute inset-0 bg-led-grid opacity-30 pointer-events-none" />
         <div className="glow-orb-cyan w-[500px] h-[400px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-50" />
         <div className="relative z-10 container mx-auto flex flex-col items-center text-center">
@@ -22,7 +22,7 @@ export default function AboutPage() {
       </div>
 
       {/* Banner slider */}
-      <div className="bg-[#ffffff]">
+      <div className="bg-transparent">
         <div className="container mx-auto px-4">
           <Banner />
         </div>
@@ -31,7 +31,7 @@ export default function AboutPage() {
       <div className="section-divider" />
 
       {/* Our Services */}
-      <div className="relative bg-[#f8fafc] overflow-hidden">
+      <div className="relative bg-white overflow-hidden">
         <div className="absolute inset-0 bg-led-grid opacity-35 pointer-events-none" />
         <div className="glow-orb-cyan w-[500px] h-[500px] top-[-60px] right-[-80px] opacity-50" />
         <div className="glow-orb-warm w-[400px] h-[400px] bottom-[-60px] left-[-60px] opacity-40" />
@@ -43,7 +43,7 @@ export default function AboutPage() {
       <div className="section-divider" />
 
       {/* Our Mission */}
-      <div className="relative bg-[#ffffff] overflow-hidden">
+      <div className="relative bg-transparent overflow-hidden">
         <div className="absolute inset-0 bg-dot-pattern opacity-25 pointer-events-none" />
         <div className="glow-orb-cyan w-[450px] h-[350px] bottom-0 left-1/2 -translate-x-1/2 opacity-40" />
         <div className="relative z-10 container mx-auto px-4 py-10">
