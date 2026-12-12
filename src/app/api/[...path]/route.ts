@@ -79,6 +79,12 @@ async function proxyRequest(
     const val = request.headers.get(key);
     if (val) headers.set(key, val);
   }
+  // ส่ง IP จริง/ประเทศ/เบราว์เซอร์ของลูกค้าต่อให้ backend (ใช้กับ rate limit ต่อคน + access log)
+  // CF-Connecting-IP มาจาก Cloudflare (เขียนทับเสมอ ลูกค้าปลอมไม่ได้)
+  for (const key of ["cf-connecting-ip", "cf-ipcountry", "user-agent"]) {
+    const val = request.headers.get(key);
+    if (val) headers.set(key, val);
+  }
   // All requests through this proxy are trusted — satisfy backend CSRF check
   headers.set("x-requested-with", "XMLHttpRequest");
 
