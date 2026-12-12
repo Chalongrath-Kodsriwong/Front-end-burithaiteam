@@ -164,9 +164,9 @@ export default function Home() {
               </Link>
               <Link
                 href="/design"
-                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-lg border border-[#f5b800]/60 px-7 font-semibold text-[#f5b800] transition-colors hover:border-[#f5b800] hover:bg-[#f5b800]/10 sm:col-span-2 sm:justify-self-center"
+                className="inline-flex h-[52px] items-center justify-center rounded-lg border border-[#f5b800]/60 px-7 font-semibold text-[#f5b800] transition-colors hover:border-[#f5b800] hover:bg-[#f5b800]/10 sm:col-span-2"
               >
-                ออกแบบจอ LED <ArrowRight className="h-4 w-4" />
+                ออกแบบจอ LED
               </Link>
             </div>
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-5 text-sm text-slate-400">
