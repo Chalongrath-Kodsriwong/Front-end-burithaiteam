@@ -237,7 +237,7 @@ export default function DisplayItemCart() {
               }`}
             >
               {selectedIds.includes(product.cartItemId) && (
-                <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="#060810" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M2 6l3 3 5-5" />
                 </svg>
               )}
@@ -332,8 +332,8 @@ export default function DisplayItemCart() {
       <div ref={sentinelRef} className="h-px" />
 
       {/* Footer bar */}
-      <div className={`z-40 border-t border-slate-200 bg-[rgba(4,5,10,0.97)] backdrop-blur-sm shadow-[0_-4px_20px_rgba(0,0,0,0.5)] ${footerFixed ? "fixed bottom-0 left-0 right-0" : "relative mt-6"}`}>
-      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 ${footerFixed ? "max-w-7xl mx-auto px-4" : ""}`}>
+      <div className={`z-40 border border-slate-200 bg-white ${footerFixed ? "fixed bottom-0 left-0 right-0 border-x-0 border-b-0 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]" : "relative mt-6 rounded-xl"}`}>
+      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-4 ${footerFixed ? "max-w-7xl mx-auto" : ""}`}>
         {/* Select all */}
         <button onClick={toggleSelectAll} className="flex items-center gap-2">
           <div className={`w-5 h-5 shrink-0 rounded border flex items-center justify-center transition-all duration-150 ${
@@ -342,7 +342,7 @@ export default function DisplayItemCart() {
               : "border-slate-300 bg-transparent hover:border-slate-400"
           }`}>
             {selectAll && (
-              <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="#060810" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M2 6l3 3 5-5" />
               </svg>
             )}
@@ -362,6 +362,11 @@ export default function DisplayItemCart() {
             </div>
           </div>
 
+          {selectedItems.length === 0 ? (
+            <span className="cursor-not-allowed rounded-lg bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-500 whitespace-nowrap">
+              เลือกสินค้าก่อน
+            </span>
+          ) : (
           <Link
             href={{
               pathname: "/orderbuy",
@@ -385,6 +390,7 @@ export default function DisplayItemCart() {
           >
             สั่งซื้อสินค้า
           </Link>
+          )}
         </div>
       </div>
       </div>
