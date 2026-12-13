@@ -310,6 +310,14 @@ export default function OrderHistoryPage({ user }: { user?: any }) {
                 </div>
 
                 <div className="flex items-center gap-2 sm:gap-3">
+                  {(o.status === "pending" || o.status === "checking") && (
+                    <Link
+                      href={`/payment?order_id=${o.id_order}`}
+                      className="rounded-lg bg-[#f5b800] px-3 sm:px-5 py-2 text-sm sm:text-base font-semibold text-[#0b1424] hover:bg-[#e0a800]"
+                    >
+                      {o.status === "pending" ? "ชำระเงิน / อัปโหลดสลิป" : "ส่งสลิปใหม่"}
+                    </Link>
+                  )}
                   {(o.status === "pending" ||
                     o.status === "checking") && (
                     <button

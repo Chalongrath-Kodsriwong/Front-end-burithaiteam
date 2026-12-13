@@ -136,6 +136,14 @@ const CheckOrderPage = () => {
               {loading ? "กําลังโหลด..." : statusText}
             </div>
             {error && <div className="mt-4 text-red-600 font-semibold">{error}</div>}
+            {!loading && (status === "pending" || status === "checking") && (
+              <Link
+                href={`/payment?order_id=${orderId}`}
+                className="mt-4 inline-block rounded-lg bg-[#f5b800] px-5 py-2.5 font-semibold text-[#0b1424] hover:bg-[#e0a800]"
+              >
+                {status === "pending" ? "ชำระเงิน / อัปโหลดสลิป" : "ส่งสลิปใหม่"}
+              </Link>
+            )}
           </div>
 
           <div className="mt-8">
