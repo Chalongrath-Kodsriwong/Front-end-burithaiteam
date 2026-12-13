@@ -201,20 +201,7 @@ export default function WishlistPage() {
                       </p>
                     )}
 
-                    <div className="text-sm text-[#334155] mt-3 space-y-1">
-                      {p.variant && (
-                        <p>
-                          <span className="text-[#64748b]">Variant:</span>{" "}
-                          {p.variant}
-                        </p>
-                      )}
-                      {p.inventory && (
-                        <p>
-                          <span className="text-[#64748b]">Inventory:</span>{" "}
-                          {p.inventory}
-                        </p>
-                      )}
-                    </div>
+                    {/* ไม่โชว์ Variant/Inventory: Wishlist เก็บแค่ตัวสินค้า ไม่ได้เก็บแบบที่ลูกค้าเลือก (เดิมโชว์แบบแรกของสินค้า ทำให้เข้าใจผิด) */}
                   </div>
 
                   {/* Actions */}
