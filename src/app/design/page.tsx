@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { useCart } from "../context/CartContext";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 const BASE_GRID_ROWS = 12;
@@ -66,6 +68,8 @@ type CatalogGroupKey =
 type SummaryRow = {
   key: string;
   label: string;
+  /** มีเฉพาะแถวที่เป็นสินค้าในร้าน (ใส่ตะกร้าได้) — แถวเหล็กไม่มี */
+  productId?: number;
   quantity: number;
   unitPrice: number;
   total: number;
@@ -281,6 +285,8 @@ function classifyProduct(product: ApiProduct): CatalogGroupKey | null {
   if (/processor/.test(category)) return "processor";
   if (/sender/.test(category)) return "sender";
   if (/^led$|led\s*module|module/.test(category)) return "module";
+  // สายไฟ/สายแพ (หมวด Land Cable) ไม่ใช่อุปกรณ์หลักของเครื่องคำนวณ — คำอธิบายสายไฟมีคำว่า Switching ทำให้เคยถูกจัดเป็น Power Supply ผิด
+  if (/cable|สาย/.test(category)) return null;
 
   if (/magnet|magnete|แม่เหล็ก/.test(text)) return "magnet";
   if (/receiver|receiving|receivers/.test(text)) return "receiver";
@@ -937,6 +943,7 @@ export default function DesignPage() {
       if (!item) return;
       rows.push({
         key: `module-${moduleId}`,
+        productId: moduleId,
         label: `รุ่นจอ ${item.name}`,
         quantity,
         unitPrice: item.price,
@@ -947,6 +954,7 @@ export default function DesignPage() {
     if (selectedReceiver && estimatedReceiverCount > 0) {
       rows.push({
         key: `receiver-${selectedReceiver.id}`,
+        productId: selectedReceiver.id,
         label: `รุ่นการ์ด Receiver ${selectedReceiver.name}`,
         quantity: estimatedReceiverCount,
         unitPrice: selectedReceiver.price,
@@ -957,6 +965,7 @@ export default function DesignPage() {
     if (selectedSwitching && estimatedSwitchingCount > 0) {
       rows.push({
         key: `switching-${selectedSwitching.id}`,
+        productId: selectedSwitching.id,
         label: `รุ่น Switching ${selectedSwitching.name}`,
         quantity: estimatedSwitchingCount,
         unitPrice: selectedSwitching.price,
@@ -967,6 +976,7 @@ export default function DesignPage() {
     if (selectedProcessor && estimatedProcessorCount > 0) {
       rows.push({
         key: `processor-${selectedProcessor.id}`,
+        productId: selectedProcessor.id,
         label: `รุ่น Processor ${selectedProcessor.name}`,
         quantity: estimatedProcessorCount,
         unitPrice: selectedProcessor.price,
@@ -977,6 +987,7 @@ export default function DesignPage() {
     if (selectedSender && estimatedSenderCount > 0) {
       rows.push({
         key: `sender-${selectedSender.id}`,
+        productId: selectedSender.id,
         label: `รุ่นการ์ด Sender ${selectedSender.name}`,
         quantity: estimatedSenderCount,
         unitPrice: selectedSender.price,
@@ -1023,6 +1034,100 @@ export default function DesignPage() {
   ]);
 
   const grandTotal = summaryRows.reduce((sum, row) => sum + row.total, 0);
+
+  // ─── ใส่ตะกร้าทั้งชุด ─────────────────────────────────────────────────
+  const { refreshCart } = useCart();
+  const [bulkAdding, setBulkAdding] = useState(false);
+  const [bulkResult, setBulkResult] = useState<{
+    added: Array<{ label: string; quantity: number; option: string }>;
+    failed: Array<{ label: string; reason: string }>;
+    skipped: string[];
+  } | null>(null);
+
+  const cartableRows = summaryRows.filter((row) => row.productId && row.quantity > 0);
+  const nonCartableRows = summaryRows.filter((row) => !row.productId);
+
+  async function handleAddAllToCart() {
+    if (bulkAdding || cartableRows.length === 0) return;
+    setBulkAdding(true);
+    setBulkResult(null);
+    const added: Array<{ label: string; quantity: number; option: string }> = [];
+    const failed: Array<{ label: string; reason: string }> = [];
+    try {
+      // ยังไม่ล็อกอิน → ไปหน้าล็อกอินแล้วกลับมาหน้านี้ (แบบที่ออกแบบไว้ถูกเก็บใน localStorage อยู่แล้ว)
+      const me = await fetch(`${API_URL}/api/auth/me`, { credentials: "include" });
+      if (me.status === 401 || me.status === 403) {
+        window.location.href = `/login?redirect=${encodeURIComponent("/design")}`;
+        return;
+      }
+
+      for (const row of cartableRows) {
+        const quantity = Math.max(1, Math.round(row.quantity));
+        try {
+          const res = await fetch(`${API_URL}/api/products/${row.productId}`, { credentials: "include" });
+          if (!res.ok) throw new Error("โหลดข้อมูลสินค้าไม่ได้");
+          const json = await res.json();
+          const product = json?.data ?? json;
+          type Inv = { inventory_id: number; inventory_name?: string; stock: number; finalPrice?: number; price: number; purchase_mode?: string | null };
+          const options: Array<{ variantId: number; inv: Inv }> = [];
+          for (const v of product?.variants ?? []) {
+            for (const inv of (v?.inventories ?? []) as Inv[]) {
+              if ((inv.purchase_mode ?? "normal") === "preorder_only") continue;
+              options.push({ variantId: v.variant_id, inv });
+            }
+          }
+          if (options.length === 0) throw new Error("สินค้านี้ยังไม่เปิดขายแบบปกติ");
+          // เลือกตัวเลือกที่ราคาตรงกับที่โชว์ในตาราง (ราคาต่อชิ้น) ก่อน แล้วค่อยดูว่าสต็อกพอ
+          const priceOf = (o: { inv: Inv }) => Number(o.inv.finalPrice ?? o.inv.price);
+          // ตารางอาจโชว์ราคาปกติหรือราคาหลังลด → นับว่าตรงถ้าตรงอย่างใดอย่างหนึ่ง
+          const matches = (o: { inv: Inv }) =>
+            Math.abs(priceOf(o) - row.unitPrice) < 0.01 || Math.abs(Number(o.inv.price) - row.unitPrice) < 0.01;
+          const ranked = [...options].sort((a, b) => {
+            const am = matches(a) ? 0 : 1;
+            const bm = matches(b) ? 0 : 1;
+            if (am !== bm) return am - bm;
+            const as = a.inv.stock >= quantity ? 0 : 1;
+            const bs = b.inv.stock >= quantity ? 0 : 1;
+            if (as !== bs) return as - bs;
+            return priceOf(a) - priceOf(b);
+          });
+          const pick = ranked[0];
+          if (pick.inv.stock < quantity) {
+            throw new Error(
+              pick.inv.stock <= 0
+                ? "สินค้าหมดชั่วคราว"
+                : `สต็อกเหลือ ${pick.inv.stock} ชิ้น ไม่พอกับ ${quantity} ชิ้น`,
+            );
+          }
+          const add = await fetch(`${API_URL}/api/carts/items`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
+            body: JSON.stringify({
+              productId: row.productId,
+              quantity,
+              variantId: pick.variantId,
+              inventoryId: pick.inv.inventory_id,
+              isPreorder: false,
+            }),
+          });
+          if (!add.ok) {
+            const err = await add.json().catch(() => ({}));
+            throw new Error(err?.message || "ใส่ตะกร้าไม่สำเร็จ");
+          }
+          // ชื่อตัวเลือกโชว์เฉพาะสินค้าที่มีหลายแบบ (สินค้าแบบเดียวในระบบชื่อ "No Inventory")
+          const optionName = options.length > 1 ? pick.inv.inventory_name || "" : "";
+          added.push({ label: row.label, quantity, option: optionName });
+        } catch (e) {
+          failed.push({ label: row.label, reason: e instanceof Error ? e.message : "ใส่ตะกร้าไม่สำเร็จ" });
+        }
+      }
+      await refreshCart().catch(() => {});
+      setBulkResult({ added, failed, skipped: nonCartableRows.map((r) => r.label) });
+    } finally {
+      setBulkAdding(false);
+    }
+  }
 
   useEffect(() => {
     setGridSize((prev) => {
@@ -2131,6 +2236,74 @@ export default function DesignPage() {
                   </tr>
                 </tfoot>
               </table>
+            </div>
+          )}
+
+          {!loading && cartableRows.length > 0 && (
+            <div className="mt-4 rounded-sm border border-slate-200 bg-white p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="text-sm text-[#475569]">
+                  <div className="font-semibold text-[#0f172a]">สั่งอุปกรณ์ทั้งชุดในครั้งเดียว</div>
+                  <div>
+                    ใส่สินค้า {cartableRows.length} รายการตามจำนวนในตารางลงตะกร้า แล้วไปตรวจ/แก้จำนวนต่อที่หน้าตะกร้าได้
+                  </div>
+                  {nonCartableRows.length > 0 && (
+                    <div className="mt-1 text-xs text-[#94a3b8]">
+                      เหล็กโครงไม่มีขายหน้าเว็บ — สอบถามราคาเพิ่มได้ที่ 087-368-3548
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAddAllToCart}
+                  disabled={bulkAdding}
+                  className="shrink-0 rounded-md bg-[#0b1424] px-5 py-3 text-sm font-bold text-white hover:bg-[#1e293b] disabled:cursor-wait disabled:opacity-60"
+                >
+                  {bulkAdding ? "กำลังใส่ตะกร้า..." : "ใส่ตะกร้าทั้งชุด"}
+                </button>
+              </div>
+
+              {bulkResult && (
+                <div className="mt-4 space-y-3 border-t border-slate-200 pt-4 text-sm">
+                  {bulkResult.added.length > 0 && (
+                    <div>
+                      <div className="font-semibold text-emerald-700">
+                        ✓ ใส่ตะกร้าแล้ว {bulkResult.added.length} รายการ
+                      </div>
+                      <ul className="mt-1 list-disc pl-5 text-[#475569]">
+                        {bulkResult.added.map((a) => (
+                          <li key={a.label}>
+                            {a.label} × {a.quantity}
+                            {a.option ? ` (${a.option})` : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {bulkResult.failed.length > 0 && (
+                    <div>
+                      <div className="font-semibold text-red-600">
+                        ใส่ไม่ได้ {bulkResult.failed.length} รายการ
+                      </div>
+                      <ul className="mt-1 list-disc pl-5 text-[#475569]">
+                        {bulkResult.failed.map((f) => (
+                          <li key={f.label}>
+                            {f.label} — {f.reason}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {bulkResult.added.length > 0 && (
+                    <Link
+                      href="/shoppingcart"
+                      className="inline-block rounded-md bg-amber-500 px-5 py-2.5 font-bold text-[#0f172a] hover:bg-amber-400"
+                    >
+                      ไปที่ตะกร้า →
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </section>
