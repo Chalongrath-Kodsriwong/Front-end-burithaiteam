@@ -264,12 +264,11 @@ export default function OrderHistoryPage({ user }: { user?: any }) {
                         <div className="font-bold text-sm sm:text-lg">
                           {it.product_name || "-"}
                         </div>
-                        <div className="text-xs sm:text-base text-[#334155]">
-                          {it.variant_name || "-"}
-                          {it.inventory_name
-                            ? ` • ${it.inventory_name}`
-                            : ""}
-                        </div>
+                        {(it.variant_name || it.inventory_name) && (
+                          <div className="text-xs sm:text-base text-[#334155]">
+                            {[it.variant_name, it.inventory_name].filter(Boolean).join(" • ")}
+                          </div>
+                        )}
 
                         <div className="mt-2 flex flex-wrap gap-3 sm:gap-6 text-xs sm:text-base font-semibold">
                           <div>จำนวน: {it.quantity ?? "-"}</div>
