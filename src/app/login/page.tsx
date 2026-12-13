@@ -76,7 +76,8 @@ export default function LoginPage() {
         try {
           const parsed = JSON.parse(remember);
           if (parsed?.identifier) setIdentifier(parsed.identifier);
-          if (parsed?.password) setPassword(parsed.password);
+          // รุ่นเก่าเคยเก็บรหัสผ่านไว้ด้วย ลบทิ้ง
+          if (parsed?.password) window.localStorage.setItem(REMEMBER_KEY, JSON.stringify({ identifier: parsed.identifier }));
           setRememberMe(true);
         } catch { window.localStorage.removeItem(REMEMBER_KEY); }
       }
@@ -175,15 +176,19 @@ export default function LoginPage() {
     await refreshCart();
     localStorage.setItem("username", user?.username || "");
     localStorage.setItem("first_name", user?.first_name || "");
-    if (rememberMe) window.localStorage.setItem(REMEMBER_KEY, JSON.stringify({ identifier, password }));
+    // จำแค่ชื่อผู้ใช้ ไม่เก็บรหัสผ่านในเครื่อง (localStorage อ่านได้ด้วยสคริปต์ทุกตัวในหน้า)
+    if (rememberMe) window.localStorage.setItem(REMEMBER_KEY, JSON.stringify({ identifier }));
     else window.localStorage.removeItem(REMEMBER_KEY);
     setLoginAttempts(0);
     setLockedUntil(null);
     window.dispatchEvent(new Event("login-success"));
     const params = new URLSearchParams(window.location.search);
-    const redirect = params.get("redirect") || redirectUrl || "/";
-    router.push(redirect);
-    setTimeout(() => { if (window.location.pathname !== redirect) window.location.assign(redirect); }, 150);
+    const wanted = params.get("redirect") || redirectUrl || "/";
+    // รับเฉพาะ path ภายในเว็บ กันพาไปเว็บอื่น
+    const redirect = wanted.startsWith("/") && !wanted.startsWith("//") ? wanted : "/";
+    // โหลดหน้าใหม่ทั้งหน้า: ถ้าใช้ router.push แคชของ Next ยังจำหน้าตอนยังไม่ล็อกอิน
+    // (ลิงก์ตะกร้า/รายการโปรดที่ prefetch ไว้จะยังพาไปหน้า login) ต้องกดรีโหลดถึงจะเข้าได้
+    window.location.replace(redirect);
   };
 
   const handleGoogleCredential = async (response: any) => {
@@ -224,14 +229,6 @@ export default function LoginPage() {
         return;
       }
       await afterLoginSuccess(data.user);
-      setLoginAttempts(0); setLockedUntil(null);
-      localStorage.setItem("username", data.user.username);
-      localStorage.setItem("first_name", data.user.first_name);
-      setTimeout(() => {
-        window.dispatchEvent(new Event("login-success"));
-        const params = new URLSearchParams(window.location.search);
-        router.push(params.get("redirect") || "/");
-      }, 50);
     } catch (err) {
       console.error("Login error:", err);
       setError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง");

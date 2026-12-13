@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { UserCircle } from "lucide-react";
 import { clearClientAuthData } from "@/app/utils/authClient";
@@ -23,7 +22,6 @@ export default function NavUserMenu({
   setIsLoggedIn,
   setUsername,
 }: NavUserMenuProps) {
-  const router = useRouter();
   const { clearCart } = useCart();
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -82,8 +80,8 @@ export default function NavUserMenu({
     setUsername(null);
     setIsUserMenuOpen(false);
     window.dispatchEvent(new Event("user-logout"));
-    router.refresh();
-    router.push("/login");
+    // โหลดใหม่ทั้งหน้า ล้างแคชหน้าส่วนตัวของบัญชีเดิมออกให้หมด
+    window.location.replace("/login");
   };
 
   return (
