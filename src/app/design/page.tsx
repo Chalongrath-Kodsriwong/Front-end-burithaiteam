@@ -104,6 +104,31 @@ const steelOptions: SteelItem[] = [
   },
 ];
 
+type ApiInventory = {
+  inventory_id: number;
+  inventory_name?: string;
+  stock: number;
+  price: number;
+  finalPrice?: number;
+  purchase_mode?: string | null;
+  regular_discount?: number | null;
+  regular_discount_end_date?: string | null;
+};
+
+/**
+ * ราคาที่ลูกค้าจ่ายจริงเมื่อซื้อแบบปกติ — คิดแบบเดียวกับตะกร้า (backend cart.service):
+ * ถูกสุดระหว่างราคาหลัง campaign (finalPrice จาก API) กับราคาหลังส่วนลดปกติที่ยังไม่หมดอายุ
+ */
+function effectiveInventoryPrice(inv: ApiInventory): number {
+  const base = Number(inv.price);
+  const campaign = Number(inv.finalPrice ?? base);
+  const end = inv.regular_discount_end_date;
+  const regularActive = !end || new Date(end).getTime() > Date.now();
+  const pct = regularActive ? Number(inv.regular_discount ?? 0) : 0;
+  const regular = pct > 0 ? Math.round(base * (1 - pct / 100)) : base;
+  return Math.min(campaign, regular);
+}
+
 function getDisplayPrice(product: ApiProduct): number {
   const finalPrices = Array.isArray(product.discount?.finalPrices)
     ? product.discount?.finalPrices
@@ -627,6 +652,31 @@ export default function DesignPage() {
           grouped[kind].push(item);
         });
 
+        // รายการสินค้า (/api/products) ไม่มีส่วนลดปกติราย option → ดึงรายละเอียดมาคิดราคาจริง
+        // ให้ตรงกับที่ตะกร้าคิด (ถ้าดึงไม่ได้ ใช้ราคาจากรายการเดิม)
+        const allItems = Object.values(grouped).flat();
+        await Promise.all(
+          allItems.map(async (item) => {
+            try {
+              const r = await fetch(`${API_URL}/api/products/${item.id}`, { cache: "no-store" });
+              if (!r.ok) return;
+              const dj = await r.json();
+              const detail = dj?.data ?? dj;
+              const prices: number[] = [];
+              for (const v of detail?.variants ?? []) {
+                for (const inv of (v?.inventories ?? []) as ApiInventory[]) {
+                  if ((inv.purchase_mode ?? "normal") === "preorder_only") continue;
+                  const p = effectiveInventoryPrice(inv);
+                  if (Number.isFinite(p) && p > 0) prices.push(p);
+                }
+              }
+              if (prices.length > 0) item.price = Math.min(...prices);
+            } catch {
+              /* ใช้ราคาเดิม */
+            }
+          }),
+        );
+
         setModuleItems(grouped.module);
         setMagnetItems(grouped.magnet);
         setReceiverItems(grouped.receiver);
@@ -1068,7 +1118,7 @@ export default function DesignPage() {
           if (!res.ok) throw new Error("โหลดข้อมูลสินค้าไม่ได้");
           const json = await res.json();
           const product = json?.data ?? json;
-          type Inv = { inventory_id: number; inventory_name?: string; stock: number; finalPrice?: number; price: number; purchase_mode?: string | null };
+          type Inv = ApiInventory;
           const options: Array<{ variantId: number; inv: Inv }> = [];
           for (const v of product?.variants ?? []) {
             for (const inv of (v?.inventories ?? []) as Inv[]) {
@@ -1078,7 +1128,7 @@ export default function DesignPage() {
           }
           if (options.length === 0) throw new Error("สินค้านี้ยังไม่เปิดขายแบบปกติ");
           // เลือกตัวเลือกที่ราคาตรงกับที่โชว์ในตาราง (ราคาต่อชิ้น) ก่อน แล้วค่อยดูว่าสต็อกพอ
-          const priceOf = (o: { inv: Inv }) => Number(o.inv.finalPrice ?? o.inv.price);
+          const priceOf = (o: { inv: Inv }) => effectiveInventoryPrice(o.inv);
           // ตารางอาจโชว์ราคาปกติหรือราคาหลังลด → นับว่าตรงถ้าตรงอย่างใดอย่างหนึ่ง
           const matches = (o: { inv: Inv }) =>
             Math.abs(priceOf(o) - row.unitPrice) < 0.01 || Math.abs(Number(o.inv.price) - row.unitPrice) < 0.01;
