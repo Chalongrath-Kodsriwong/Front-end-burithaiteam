@@ -551,6 +551,8 @@ export default function DesignPage() {
   const [selectedSteel, setSelectedSteel] = useState<SteelItem>(
     steelOptions[0],
   );
+  // ลูกค้าต้องกดเลือกเหล็กเอง (selectedSteel มีค่าเริ่มต้นเพื่อให้โค้ดคำนวณไม่พัง)
+  const [steelChosen, setSteelChosen] = useState(false);
 
   const [placedCells, setPlacedCells] = useState<PlacedCell[]>([]);
   const [gridSize, setGridSize] = useState({
@@ -585,6 +587,7 @@ export default function DesignPage() {
     switchingId?: number;
     processorId?: number;
     senderId?: number;
+    magnetId?: number;
     steelId?: string;
     placedCells?: PlacedCell[];
   } | null>(null);
@@ -690,17 +693,20 @@ export default function DesignPage() {
             grouped.module.find(
               (item) => item.id === restoredState?.moduleId,
             ) ||
-            grouped.module[0] ||
             null,
         );
-        setSelectedMagnet((prev) => prev || grouped.magnet[0] || null);
+        setSelectedMagnet(
+          (prev) =>
+            prev ||
+            grouped.magnet.find((item) => item.id === restoredState?.magnetId) ||
+            null,
+        );
         setSelectedReceiver(
           (prev) =>
             prev ||
             grouped.receiver.find(
               (item) => item.id === restoredState?.receiverId,
             ) ||
-            grouped.receiver[0] ||
             null,
         );
         setSelectedSwitching(
@@ -709,7 +715,6 @@ export default function DesignPage() {
             grouped.switching.find(
               (item) => item.id === restoredState?.switchingId,
             ) ||
-            grouped.switching[0] ||
             null,
         );
         setSelectedProcessor(
@@ -718,7 +723,6 @@ export default function DesignPage() {
             grouped.processor.find(
               (item) => item.id === restoredState?.processorId,
             ) ||
-            grouped.processor[0] ||
             null,
         );
         setSelectedSender(
@@ -727,13 +731,11 @@ export default function DesignPage() {
             grouped.sender.find(
               (item) => item.id === restoredState?.senderId,
             ) ||
-            grouped.sender[0] ||
             null,
         );
-        setSelectedSteel(
-          steelOptions.find((item) => item.id === restoredState?.steelId) ||
-            steelOptions[0],
-        );
+        const restoredSteel = steelOptions.find((item) => item.id === restoredState?.steelId);
+        setSelectedSteel(restoredSteel || steelOptions[0]);
+        if (restoredSteel) setSteelChosen(true);
         setPlacedCells(
           Array.isArray(restoredState?.placedCells)
             ? restoredState.placedCells
@@ -775,7 +777,8 @@ export default function DesignPage() {
         switchingId: selectedSwitching?.id,
         processorId: selectedProcessor?.id,
         senderId: selectedSender?.id,
-        steelId: selectedSteel?.id,
+        magnetId: selectedMagnet?.id,
+        steelId: steelChosen ? selectedSteel?.id : undefined,
         placedCells,
       }),
     );
@@ -788,6 +791,8 @@ export default function DesignPage() {
     selectedSender,
     selectedSteel,
     selectedSwitching,
+    selectedMagnet,
+    steelChosen,
   ]);
 
   const placeAt = (row: number, col: number, moduleIdOverride?: number) => {
@@ -805,7 +810,12 @@ export default function DesignPage() {
   };
 
   const fillBySize = () => {
-    if (!selectedModule) return;
+    if (!ensureReadyToPlace() || !selectedModule) {
+      if (!loading && missingItems.length > 0) {
+        setSizeNote(`กรุณาเลือกอุปกรณ์ให้ครบก่อนวางจอ — ยังไม่ได้เลือก: ${missingItems.map((m) => m.label).join(", ")}`);
+      }
+      return;
+    }
     const widthM = parseFloat(sizeWidthM);
     const heightM = parseFloat(sizeHeightM);
     if (!(widthM > 0) || !(heightM > 0)) {
@@ -1096,6 +1106,30 @@ export default function DesignPage() {
   const [activeStep, setActiveStep] = useState<DesignStepKey>("module");
   const activeStepIndex = Math.max(0, designSteps.findIndex((step) => step.key === activeStep));
 
+  // ต้องเลือกอุปกรณ์ให้ครบก่อนวางจอ (หมวดที่ร้านยังไม่มีสินค้าเลย ไม่บังคับ)
+  const missingItems: { step: DesignStepKey; label: string }[] = [];
+  if (!selectedModule && moduleItems.length > 0) missingItems.push({ step: "module", label: "รุ่นแผงจอ LED" });
+  if (!selectedReceiver && receiverItems.length > 0) missingItems.push({ step: "receiver", label: "การ์ด Receiver" });
+  if (!selectedSwitching && switchingItems.length > 0) missingItems.push({ step: "switching", label: "Power Supply" });
+  if (!selectedSender && senderItems.length > 0) missingItems.push({ step: "control", label: "การ์ด Sender" });
+  if (!selectedProcessor && processorItems.length > 0) missingItems.push({ step: "control", label: "Processor" });
+  if (!steelChosen) missingItems.push({ step: "frame", label: "ขนาดเหล็ก" });
+  if (!selectedMagnet && magnetItems.length > 0) missingItems.push({ step: "frame", label: "แม่เหล็กยึดจอ" });
+  const isStepDone = (key: DesignStepKey) => !missingItems.some((m) => m.step === key);
+  const [placeWarning, setPlaceWarning] = useState(false);
+
+  /** เช็กก่อนวางจอ: ถ้ายังเลือกไม่ครบ → เตือน + เปิดแท็บที่ขาด + เลื่อนไปที่เมนู */
+  function ensureReadyToPlace(): boolean {
+    if (loading) return false;
+    if (missingItems.length === 0) return true;
+    setPlaceWarning(true);
+    setActiveStep(missingItems[0].step);
+    requestAnimationFrame(() => {
+      document.getElementById("design-steps")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return false;
+  }
+
   const [bulkAdding, setBulkAdding] = useState(false);
   const [bulkResult, setBulkResult] = useState<{
     added: Array<{ label: string; quantity: number; option: string }>;
@@ -1262,7 +1296,7 @@ export default function DesignPage() {
             LED Design Simulator
           </h1>
           <p className="mt-2 max-w-3xl text-sm text-[#475569] sm:text-base">
-            ใส่ขนาดจอหรือคลิก/ลากบนตารางเพื่อวางแผ่นจอ แล้วเลือกอุปกรณ์ทีละขั้นในแท็บ
+            เริ่มจากเลือกอุปกรณ์ให้ครบทั้ง 5 ขั้น (รุ่นจอ การ์ด Power Supply ฯลฯ) แล้วใส่ขนาดจอหรือคลิก/ลากบนตารางเพื่อวางแผ่นจอ
             ระบบจะคำนวณจำนวนอุปกรณ์และราคารวมให้อัตโนมัติ แล้วใส่ตะกร้าได้ทั้งชุด
           </p>
         </div>
@@ -1329,7 +1363,7 @@ export default function DesignPage() {
                 </label>
                 <button
                   type="submit"
-                  disabled={!selectedModule}
+                  disabled={loading}
                   className="h-10 rounded-sm bg-[#0f172a] px-5 font-semibold text-white transition hover:bg-[#1e293b] disabled:opacity-50"
                 >
                   วางจอตามขนาด
@@ -1573,6 +1607,8 @@ export default function DesignPage() {
                                   key={`${row}-${col}`}
                                   type="button"
                                   onPointerDown={() => {
+                                    // วางแผ่นใหม่ได้เมื่อเลือกอุปกรณ์ครบ (กดเอาแผ่นที่วางแล้วออกได้เสมอ)
+                                    if (!cell && !ensureReadyToPlace()) return;
                                     isPointerDownRef.current = true;
                                     selectionAnchorRef.current = { row, col };
                                     selectionCursorRef.current = { row, col };
@@ -1612,6 +1648,11 @@ export default function DesignPage() {
                                       Number.isFinite(draggedModuleId) &&
                                       draggedModuleId > 0
                                     ) {
+                                      const draggedFirst = moduleItems.find(
+                                        (item) => item.id === draggedModuleId,
+                                      );
+                                      if (draggedFirst && !selectedModule) setSelectedModule(draggedFirst);
+                                      if (missingItems.some((m) => m.step !== "module") && !ensureReadyToPlace()) return;
                                       placeAt(row, col, draggedModuleId);
                                       const draggedModule = moduleItems.find(
                                         (item) => item.id === draggedModuleId,
@@ -1713,13 +1754,41 @@ export default function DesignPage() {
               </button>
             </div>
 
-            <section className="rounded-sm border border-slate-200 bg-[#f8fafc] p-4 shadow-sm sm:p-5">
-              <h2 className="mb-3 text-lg font-black text-[#0f172a]">เลือกอุปกรณ์ทีละขั้น</h2>
+            <section id="design-steps" className="scroll-mt-36 rounded-sm border border-slate-200 bg-[#f8fafc] p-4 shadow-sm sm:p-5">
+              <h2 className="mb-1 text-lg font-black text-[#0f172a]">เลือกอุปกรณ์ทีละขั้น</h2>
+              <p className="mb-3 text-xs text-[#64748b]">
+                {missingItems.length === 0
+                  ? "✓ เลือกครบแล้ว วางแผ่นจอบนตารางได้เลย"
+                  : "เลือกอุปกรณ์ให้ครบทุกขั้นก่อน แล้วจึงวางแผ่นจอบนตาราง"}
+              </p>
+
+              {placeWarning && missingItems.length > 0 && (
+                <div role="alert" className="mb-3 rounded-sm border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+                  <div className="font-bold">กรุณาเลือกอุปกรณ์ให้ครบก่อนวางจอ</div>
+                  <div className="mt-1">
+                    ยังไม่ได้เลือก:{" "}
+                    {missingItems.map((m, i) => (
+                      <span key={m.label}>
+                        {i > 0 && ", "}
+                        <button
+                          type="button"
+                          onClick={() => setActiveStep(m.step)}
+                          className="font-semibold underline underline-offset-2 hover:text-red-900"
+                        >
+                          {m.label}
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* แท็บขั้นตอน */}
               <div role="tablist" aria-label="ขั้นตอนเลือกอุปกรณ์" className="mb-4 flex flex-wrap gap-1.5">
                 {designSteps.map((step, index) => {
                   const active = activeStep === step.key;
+                  const done = !loading && isStepDone(step.key);
+                  const flagged = placeWarning && !done;
                   return (
                     <button
                       key={step.key}
@@ -1730,15 +1799,23 @@ export default function DesignPage() {
                       className={`flex shrink-0 items-center gap-1.5 rounded-sm border px-3 py-2 text-left text-xs font-semibold transition-colors ${
                         active
                           ? "border-[#0b1424] bg-[#0b1424] text-white"
-                          : "border-slate-200 bg-white text-[#334155] hover:border-slate-400"
+                          : flagged
+                            ? "border-red-300 bg-red-50 text-red-700 hover:border-red-400"
+                            : "border-slate-200 bg-white text-[#334155] hover:border-slate-400"
                       }`}
                     >
                       <span
                         className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-black ${
-                          active ? "bg-[#f59e0b] text-[#0b1424]" : "bg-slate-100 text-[#64748b]"
+                          done
+                            ? "bg-[#16a34a] text-white"
+                            : flagged
+                              ? "bg-red-500 text-white"
+                              : active
+                                ? "bg-[#f59e0b] text-[#0b1424]"
+                                : "bg-slate-100 text-[#64748b]"
                         }`}
                       >
-                        {index + 1}
+                        {done ? "✓" : flagged ? "!" : index + 1}
                       </span>
                       {step.label}
                     </button>
@@ -2166,8 +2243,11 @@ export default function DesignPage() {
                     title="ขนาดของเหล็ก"
                     items={steelOptions}
                     sectionKey="steel"
-                    selectedId={selectedSteel.id}
-                    onSelect={(item) => setSelectedSteel(item as SteelItem)}
+                    selectedId={steelChosen ? selectedSteel.id : null}
+                    onSelect={(item) => {
+                      setSelectedSteel(item as SteelItem);
+                      setSteelChosen(true);
+                    }}
                     scrollRefs={scrollRefs}
                   />
                 </div>
