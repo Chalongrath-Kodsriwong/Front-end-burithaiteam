@@ -954,12 +954,9 @@ export default function DesignPage() {
       )
     : 0;
   const screenAreaSqM = Number((screenWidthM * screenHeightM).toFixed(2));
-  const approximatePanelWidthM = totalModuleCount
-    ? Number(((totalModuleCount * selectedModuleWidthMm) / 1000).toFixed(2))
-    : 0;
-  const approximatePanelHeightM = totalModuleCount
-    ? Number(((totalModuleCount * selectedModuleHeightMm) / 1000).toFixed(2))
-    : 0;
+  // ขนาดจอ = กรอบที่วางแผ่นจริง (เดิมเอาจำนวนแผ่นทั้งหมด × ความกว้าง ทำให้ 4×4 แผ่นกลายเป็น 5.12×2.56 ม.)
+  const approximatePanelWidthM = totalModuleCount ? screenWidthM : 0;
+  const approximatePanelHeightM = totalModuleCount ? screenHeightM : 0;
   const approximatePanelAreaSqM = totalModuleCount
     ? Number(
         (
@@ -1087,6 +1084,18 @@ export default function DesignPage() {
 
   // ─── ใส่ตะกร้าทั้งชุด ─────────────────────────────────────────────────
   const { refreshCart } = useCart();
+  // แท็บขั้นตอนเลือกอุปกรณ์ (แผงจอ → Receiver → Power Supply → Sender/Processor → เหล็ก/แม่เหล็ก)
+  type DesignStepKey = "module" | "receiver" | "switching" | "control" | "frame";
+  const designSteps: { key: DesignStepKey; label: string }[] = [
+    { key: "module", label: "แผงจอ" },
+    { key: "receiver", label: "การ์ด Receiver" },
+    { key: "switching", label: "Power Supply" },
+    { key: "control", label: "Sender / Processor" },
+    { key: "frame", label: "เหล็ก / แม่เหล็ก" },
+  ];
+  const [activeStep, setActiveStep] = useState<DesignStepKey>("module");
+  const activeStepIndex = Math.max(0, designSteps.findIndex((step) => step.key === activeStep));
+
   const [bulkAdding, setBulkAdding] = useState(false);
   const [bulkResult, setBulkResult] = useState<{
     added: Array<{ label: string; quantity: number; option: string }>;
@@ -1253,8 +1262,8 @@ export default function DesignPage() {
             LED Design Simulator
           </h1>
           <p className="mt-2 max-w-3xl text-sm text-[#475569] sm:text-base">
-            เลือกรุ่นจอทางขวา แล้วคลิกหรือกดลากบนตารางเพื่อจำลองการติดตั้ง
-            ระบบจะคำนวณจำนวนอุปกรณ์ที่ต้องใช้และราคารวมให้อัตโนมัติในเวอร์ชันแรกนี้
+            ใส่ขนาดจอหรือคลิก/ลากบนตารางเพื่อวางแผ่นจอ แล้วเลือกอุปกรณ์ทีละขั้นในแท็บ
+            ระบบจะคำนวณจำนวนอุปกรณ์และราคารวมให้อัตโนมัติ แล้วใส่ตะกร้าได้ทั้งชุด
           </p>
         </div>
 
@@ -1675,101 +1684,179 @@ export default function DesignPage() {
             </div>
           </section>
 
-          <aside className="space-y-4">
-            <section className="rounded-sm border border-slate-200 bg-[#f8fafc] p-5 shadow-sm">
-              <h2 className="mb-4 text-lg font-black text-[#0f172a]">
-                จำนวนหลักสินค้า
-              </h2>
+          <aside className="space-y-4 xl:sticky xl:top-[140px] xl:self-start xl:max-h-[calc(100vh-160px)] xl:overflow-y-auto">
+            {/* สรุปสั้น — เห็นขนาดจอและราคารวมตลอดเวลา */}
+            <div className="rounded-sm border border-amber-300 bg-[#ffffff] px-4 py-3 shadow-sm">
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-sm text-[#475569]">
+                  {approximatePanelWidthM > 0 && approximatePanelHeightM > 0 ? (
+                    <>
+                      จอ ≈ <span className="font-bold text-[#0f172a]">{approximatePanelWidthM}×{approximatePanelHeightM} ม.</span>
+                      <span className="mx-1 text-[#94a3b8]">·</span>
+                      <span className="font-bold text-[#0f172a]">{totalModuleCount}</span> แผ่น
+                    </>
+                  ) : (
+                    <span className="text-[#94a3b8]">ยังไม่ได้วางแผ่นจอ</span>
+                  )}
+                </div>
+                <div className="text-right">
+                  <div className="text-[11px] text-[#b45309]">ราคารวมโดยประมาณ</div>
+                  <div className="text-xl font-black text-[#0f172a]">{formatBaht(grandTotal)}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => document.getElementById("design-summary")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                className="mt-3 w-full rounded-sm bg-[#0b1424] px-4 py-2 text-sm font-bold text-white hover:bg-[#1e293b]"
+              >
+                ดูรายการวัสดุ / ใส่ตะกร้าทั้งชุด ↓
+              </button>
+            </div>
+
+            <section className="rounded-sm border border-slate-200 bg-[#f8fafc] p-4 shadow-sm sm:p-5">
+              <h2 className="mb-3 text-lg font-black text-[#0f172a]">เลือกอุปกรณ์ทีละขั้น</h2>
+
+              {/* แท็บขั้นตอน */}
+              <div role="tablist" aria-label="ขั้นตอนเลือกอุปกรณ์" className="mb-4 flex flex-wrap gap-1.5">
+                {designSteps.map((step, index) => {
+                  const active = activeStep === step.key;
+                  return (
+                    <button
+                      key={step.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveStep(step.key)}
+                      className={`flex shrink-0 items-center gap-1.5 rounded-sm border px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                        active
+                          ? "border-[#0b1424] bg-[#0b1424] text-white"
+                          : "border-slate-200 bg-white text-[#334155] hover:border-slate-400"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-black ${
+                          active ? "bg-[#f59e0b] text-[#0b1424]" : "bg-slate-100 text-[#64748b]"
+                        }`}
+                      >
+                        {index + 1}
+                      </span>
+                      {step.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div className="space-y-3 text-sm text-[#475569]">
+                {activeStep === "module" && (
+                  <>
                 <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
                   <div className="font-semibold text-[#0f172a]">
-                    จำนวน Switching
+                    แผ่นจอ LED Module
                   </div>
-
-                  {/* Mode selector */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => setSwitchingMode("safe")}
-                      className={`relative flex flex-col items-start rounded-sm border px-3 py-2 text-left transition-all ${
-                        switchingMode === "safe"
-                          ? "border-[#0b1424] bg-slate-100"
-                          : "border-slate-200 bg-[#f8fafc] hover:border-slate-300"
-                      }`}
-                    >
-                      {switchingMode === "safe" && (
-                        <span className="absolute right-2 top-2 text-[#b45309] text-[10px]">
-                          ✓
-                        </span>
-                      )}
-                      <span className="text-[13px] font-bold text-[#b45309]">
-                        มาตรฐาน
-                      </span>
-                      <span className="text-[12px] text-[#334155] mt-0.5">
-                        4 แผ่น 
-                        {/* 4 แผ่น + 1 Receiver */}
-                      </span>
-                      <span className="text-[11px] text-[#2A8A4A] mt-1 font-medium">
-                        ● ปลอดภัย แนะนำ
-                      </span>
-                    </button>
-
-                    <button
-                      onClick={() => setSwitchingMode("max")}
-                      className={`relative flex flex-col items-start rounded-sm border px-3 py-2 text-left transition-all ${
-                        switchingMode === "max"
-                          ? "border-[#f59e0b] bg-amber-50"
-                          : "border-slate-200 bg-[#f8fafc] hover:border-amber-300"
-                      }`}
-                    >
-                      {switchingMode === "max" && (
-                        <span className="absolute right-2 top-2 text-[#b45309] text-[10px]">
-                          ✓
-                        </span>
-                      )}
-                      <span className="text-[13px] font-bold text-[#b45309]">
-                        สูงสุด
-                      </span>
-                      <span className="text-[12px] text-[#334155] mt-0.5">
-                        5 แผ่น 
-                        {/* 5 แผ่น + 1 Receiver */}
-                      </span>
-                      <span className="text-[11px] text-[#8A6A2A] mt-1 font-medium">
-                        ⚡ ประหยัด ไม่เกินขีดจำกัด
-                      </span>
-                    </button>
-                  </div>
-
-                  {/* Result */}
                   <div className="flex items-center justify-between rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
-                    <span className="text-xs text-[#64748b]">
-                      ต้องการ Switching
-                    </span>
+                    <span className="text-xs text-[#64748b]">จำนวนแผ่นจอ</span>
                     <span>
                       <span className="text-[#b45309] font-bold text-base">
-                        {estimatedSwitchingCount}
+                        {totalModuleCount}
                       </span>
-                      <span className="text-xs text-[#64748b] ml-1">ตัว</span>
+                      <span className="text-xs text-[#64748b] ml-1">แผ่น</span>
                     </span>
                   </div>
 
-                  {selectedSwitching && (
+                  {/* Pixel info */}
+                  <div className="rounded-sm bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-[#64748b] space-y-1">
+                    <div>
+                      ความละเอียด{" "}
+                      <span className="text-[#b45309] font-bold">
+                        {selectedModule?.pixelWidth ?? "-"}×{selectedModule?.pixelHeight ?? "-"}
+                      </span>{" "}
+                      px/แผ่น
+                      {selectedModule?.pixelWidth && selectedModule?.pixelHeight && (
+                        <span className="text-[#94a3b8] ml-1">
+                          = {modulePxPerPanel.toLocaleString()} px
+                        </span>
+                      )}
+                    </div>
+                    {totalModuleCount > 0 && selectedModule?.pixelWidth && (
+                      <div>
+                        pixel รวมทั้งจอ{" "}
+                        <span className="text-[#b45309] font-bold">
+                          {(totalModuleCount * modulePxPerPanel).toLocaleString()}
+                        </span>{" "}
+                        px
+                        <span className="text-[#94a3b8] ml-1">
+                          ({totalModuleCount} × {modulePxPerPanel.toLocaleString()})
+                        </span>
+                      </div>
+                    )}
+                    <div>
+                      ขนาดแผ่น{" "}
+                      <span className="text-[#334155] font-bold">
+                        {selectedModuleWidthMm}×{selectedModuleHeightMm}
+                      </span>{" "}
+                      มม.
+                    </div>
+                  </div>
+
+                  {selectedModule && (
                     <div className="text-sm text-[#334155]">
-                      <span className="text-[#64748b]">รุ่น Switching: </span>
-                      {selectedSwitching.name}
+                      <span className="text-[#64748b]">รุ่น Module: </span>
+                      {selectedModule.name}
                     </div>
                   )}
                   <CatalogCarousel
-                    title="รุ่นของ Switching"
-                    items={switchingItems}
-                    sectionKey="switching"
-                    selectedId={selectedSwitching?.id ?? null}
-                    onSelect={(item) =>
-                      setSelectedSwitching(item as CatalogItem)
-                    }
+                    title="รุ่นของแผงจอ LED Module"
+                    items={moduleItems}
+                    sectionKey="module"
+                    selectedId={selectedModule?.id ?? null}
+                    onSelect={(item) => {
+                      setSelectedModule(item as CatalogItem);
+                    }}
                     scrollRefs={scrollRefs}
+                    draggable
                   />
                 </div>
-                {/* การ์ด Receiver */}
+                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
+                  <div className="font-semibold text-[#0f172a]">
+                    ขนาดจอโดยประมาณ
+                  </div>
+                  <div className="flex items-center justify-between rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                    {approximatePanelWidthM > 0 &&
+                    approximatePanelHeightM > 0 ? (
+                      <>
+                        <span className="text-xs text-[#64748b]">
+                          กว้าง × สูง
+                        </span>
+                        <span>
+                          <span className="text-[#b45309] font-bold text-base">
+                            {approximatePanelWidthM}
+                          </span>
+                          <span className="text-xs text-[#64748b] mx-1">×</span>
+                          <span className="text-[#b45309] font-bold text-base">
+                            {approximatePanelHeightM}
+                          </span>
+                          <span className="text-xs text-[#64748b] ml-1">
+                            ม.
+                          </span>
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-xs text-[#94a3b8]">
+                        ยังไม่ได้วางแผ่นจอ
+                      </span>
+                    )}
+                  </div>
+                  {approximatePanelAreaSqM > 0 && (
+                    <div className="text-sm text-[#334155]">
+                      <span className="text-[#64748b]">พื้นที่รวม: </span>
+                      {approximatePanelAreaSqM} ตร.ม.
+                    </div>
+                  )}
+                </div>
+                  </>
+                )}
+                {activeStep === "receiver" && (
+                  <>
                 <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
                   <div className="font-semibold text-[#0f172a]">การ์ด Receiver</div>
 
@@ -1883,122 +1970,102 @@ export default function DesignPage() {
                     scrollRefs={scrollRefs}
                   />
                 </div>
-
-                {/* แผ่นจอ LED Module */}
+                  </>
+                )}
+                {activeStep === "switching" && (
+                  <>
                 <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
                   <div className="font-semibold text-[#0f172a]">
-                    แผ่นจอ LED Module
+                    จำนวน Switching
                   </div>
+
+                  {/* Mode selector */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => setSwitchingMode("safe")}
+                      className={`relative flex flex-col items-start rounded-sm border px-3 py-2 text-left transition-all ${
+                        switchingMode === "safe"
+                          ? "border-[#0b1424] bg-slate-100"
+                          : "border-slate-200 bg-[#f8fafc] hover:border-slate-300"
+                      }`}
+                    >
+                      {switchingMode === "safe" && (
+                        <span className="absolute right-2 top-2 text-[#b45309] text-[10px]">
+                          ✓
+                        </span>
+                      )}
+                      <span className="text-[13px] font-bold text-[#b45309]">
+                        มาตรฐาน
+                      </span>
+                      <span className="text-[12px] text-[#334155] mt-0.5">
+                        4 แผ่น 
+                        {/* 4 แผ่น + 1 Receiver */}
+                      </span>
+                      <span className="text-[11px] text-[#2A8A4A] mt-1 font-medium">
+                        ● ปลอดภัย แนะนำ
+                      </span>
+                    </button>
+
+                    <button
+                      onClick={() => setSwitchingMode("max")}
+                      className={`relative flex flex-col items-start rounded-sm border px-3 py-2 text-left transition-all ${
+                        switchingMode === "max"
+                          ? "border-[#f59e0b] bg-amber-50"
+                          : "border-slate-200 bg-[#f8fafc] hover:border-amber-300"
+                      }`}
+                    >
+                      {switchingMode === "max" && (
+                        <span className="absolute right-2 top-2 text-[#b45309] text-[10px]">
+                          ✓
+                        </span>
+                      )}
+                      <span className="text-[13px] font-bold text-[#b45309]">
+                        สูงสุด
+                      </span>
+                      <span className="text-[12px] text-[#334155] mt-0.5">
+                        5 แผ่น 
+                        {/* 5 แผ่น + 1 Receiver */}
+                      </span>
+                      <span className="text-[11px] text-[#8A6A2A] mt-1 font-medium">
+                        ⚡ ประหยัด ไม่เกินขีดจำกัด
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Result */}
                   <div className="flex items-center justify-between rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
-                    <span className="text-xs text-[#64748b]">จำนวนแผ่นจอ</span>
+                    <span className="text-xs text-[#64748b]">
+                      ต้องการ Switching
+                    </span>
                     <span>
                       <span className="text-[#b45309] font-bold text-base">
-                        {totalModuleCount}
+                        {estimatedSwitchingCount}
                       </span>
-                      <span className="text-xs text-[#64748b] ml-1">แผ่น</span>
+                      <span className="text-xs text-[#64748b] ml-1">ตัว</span>
                     </span>
                   </div>
 
-                  {/* Pixel info */}
-                  <div className="rounded-sm bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-[#64748b] space-y-1">
-                    <div>
-                      ความละเอียด{" "}
-                      <span className="text-[#b45309] font-bold">
-                        {selectedModule?.pixelWidth ?? "-"}×{selectedModule?.pixelHeight ?? "-"}
-                      </span>{" "}
-                      px/แผ่น
-                      {selectedModule?.pixelWidth && selectedModule?.pixelHeight && (
-                        <span className="text-[#94a3b8] ml-1">
-                          = {modulePxPerPanel.toLocaleString()} px
-                        </span>
-                      )}
-                    </div>
-                    {totalModuleCount > 0 && selectedModule?.pixelWidth && (
-                      <div>
-                        pixel รวมทั้งจอ{" "}
-                        <span className="text-[#b45309] font-bold">
-                          {(totalModuleCount * modulePxPerPanel).toLocaleString()}
-                        </span>{" "}
-                        px
-                        <span className="text-[#94a3b8] ml-1">
-                          ({totalModuleCount} × {modulePxPerPanel.toLocaleString()})
-                        </span>
-                      </div>
-                    )}
-                    <div>
-                      ขนาดแผ่น{" "}
-                      <span className="text-[#334155] font-bold">
-                        {selectedModuleWidthMm}×{selectedModuleHeightMm}
-                      </span>{" "}
-                      มม.
-                    </div>
-                  </div>
-
-                  {selectedModule && (
+                  {selectedSwitching && (
                     <div className="text-sm text-[#334155]">
-                      <span className="text-[#64748b]">รุ่น Module: </span>
-                      {selectedModule.name}
+                      <span className="text-[#64748b]">รุ่น Switching: </span>
+                      {selectedSwitching.name}
                     </div>
                   )}
                   <CatalogCarousel
-                    title="รุ่นของแผงจอ LED Module"
-                    items={moduleItems}
-                    sectionKey="module"
-                    selectedId={selectedModule?.id ?? null}
-                    onSelect={(item) => {
-                      setSelectedModule(item as CatalogItem);
-                    }}
-                    scrollRefs={scrollRefs}
-                    draggable
-                  />
-                </div>
-
-                {/* เหล็ก */}
-                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
-                  <div className="font-semibold text-[#0f172a]">จำนวนเหล็ก</div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="flex flex-col items-center rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
-                      <span className="text-[10px] text-[#64748b]">
-                        แกน X (คาน)
-                      </span>
-                      <span>
-                        <span className="text-[#b45309] font-bold text-base">
-                          {steelXLinearMeters.toLocaleString()}
-                        </span>
-                        <span className="text-xs text-[#64748b] ml-1">ม.</span>
-                      </span>
-                    </div>
-                    <div className="flex flex-col items-center rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
-                      <span className="text-[10px] text-[#64748b]">
-                        แกน Y (ราง)
-                      </span>
-                      <span>
-                        <span className="text-[#b45309] font-bold text-base">
-                          {steelYLinearMeters.toLocaleString()}
-                        </span>
-                        <span className="text-xs text-[#64748b] ml-1">ม.</span>
-                      </span>
-                    </div>
-                  </div>
-                  {estimatedSteelLinearMeters > 0 && (
-                    <div className="text-sm text-[#334155]">
-                      <span className="text-[#64748b]">รุ่นเหล็ก: </span>
-                      {selectedSteel.name}
-                      <span className="text-[#64748b]"> • รวม </span>
-                      {estimatedSteelLinearMeters.toLocaleString()} ม.
-                    </div>
-                  )}
-                  <CatalogCarousel
-                    title="ขนาดของเหล็ก"
-                    items={steelOptions}
-                    sectionKey="steel"
-                    selectedId={selectedSteel.id}
-                    onSelect={(item) => setSelectedSteel(item as SteelItem)}
+                    title="รุ่นของ Switching"
+                    items={switchingItems}
+                    sectionKey="switching"
+                    selectedId={selectedSwitching?.id ?? null}
+                    onSelect={(item) =>
+                      setSelectedSwitching(item as CatalogItem)
+                    }
                     scrollRefs={scrollRefs}
                   />
                 </div>
-
-                {/* Processor / Sender */}
+                  </>
+                )}
+                {activeStep === "control" && (
+                  <>
                 <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
                   <div className="font-semibold text-[#0f172a]">
                     Processor / Sender
@@ -2057,8 +2124,53 @@ export default function DesignPage() {
                     scrollRefs={scrollRefs}
                   />
                 </div>
-
-                {/* แม่เหล็กยึดจอ */}
+                  </>
+                )}
+                {activeStep === "frame" && (
+                  <>
+                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
+                  <div className="font-semibold text-[#0f172a]">จำนวนเหล็ก</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="flex flex-col items-center rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                      <span className="text-[10px] text-[#64748b]">
+                        แกน X (คาน)
+                      </span>
+                      <span>
+                        <span className="text-[#b45309] font-bold text-base">
+                          {steelXLinearMeters.toLocaleString()}
+                        </span>
+                        <span className="text-xs text-[#64748b] ml-1">ม.</span>
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
+                      <span className="text-[10px] text-[#64748b]">
+                        แกน Y (ราง)
+                      </span>
+                      <span>
+                        <span className="text-[#b45309] font-bold text-base">
+                          {steelYLinearMeters.toLocaleString()}
+                        </span>
+                        <span className="text-xs text-[#64748b] ml-1">ม.</span>
+                      </span>
+                    </div>
+                  </div>
+                  {estimatedSteelLinearMeters > 0 && (
+                    <div className="text-sm text-[#334155]">
+                      <span className="text-[#64748b]">รุ่นเหล็ก: </span>
+                      {selectedSteel.name}
+                      <span className="text-[#64748b]"> • รวม </span>
+                      {estimatedSteelLinearMeters.toLocaleString()} ม.
+                    </div>
+                  )}
+                  <CatalogCarousel
+                    title="ขนาดของเหล็ก"
+                    items={steelOptions}
+                    sectionKey="steel"
+                    selectedId={selectedSteel.id}
+                    onSelect={(item) => setSelectedSteel(item as SteelItem)}
+                    scrollRefs={scrollRefs}
+                  />
+                </div>
                 <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
                   <div className="font-semibold text-[#0f172a]">
                     แม่เหล็กยึดจอ
@@ -2094,117 +2206,43 @@ export default function DesignPage() {
                     scrollRefs={scrollRefs}
                   />
                 </div>
+                  </>
+                )}
+              </div>
 
-                {/* ขนาดจอโดยประมาณ */}
-                <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
-                  <div className="font-semibold text-[#0f172a]">
-                    ขนาดจอโดยประมาณ
-                  </div>
-                  <div className="flex items-center justify-between rounded-sm bg-[#ffffff] px-3 py-2 border border-slate-200">
-                    {approximatePanelWidthM > 0 &&
-                    approximatePanelHeightM > 0 ? (
-                      <>
-                        <span className="text-xs text-[#64748b]">
-                          กว้าง × สูง
-                        </span>
-                        <span>
-                          <span className="text-[#b45309] font-bold text-base">
-                            {approximatePanelWidthM}
-                          </span>
-                          <span className="text-xs text-[#64748b] mx-1">×</span>
-                          <span className="text-[#b45309] font-bold text-base">
-                            {approximatePanelHeightM}
-                          </span>
-                          <span className="text-xs text-[#64748b] ml-1">
-                            ม.
-                          </span>
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-xs text-[#94a3b8]">
-                        ยังไม่ได้วางแผ่นจอ
-                      </span>
-                    )}
-                  </div>
-                  {approximatePanelAreaSqM > 0 && (
-                    <div className="text-sm text-[#334155]">
-                      <span className="text-[#64748b]">พื้นที่รวม: </span>
-                      {approximatePanelAreaSqM} ตร.ม.
-                    </div>
-                  )}
-                </div>
+              {/* ปุ่มก่อนหน้า / ถัดไป */}
+              <div className="mt-4 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={activeStepIndex === 0}
+                  onClick={() => setActiveStep(designSteps[Math.max(0, activeStepIndex - 1)].key)}
+                  className="rounded-sm border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#334155] hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  ← ก่อนหน้า
+                </button>
+                {activeStepIndex < designSteps.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveStep(designSteps[activeStepIndex + 1].key)}
+                    className="rounded-sm bg-[#f59e0b] px-4 py-2 text-sm font-bold text-[#0b1424] hover:bg-[#d97706]"
+                  >
+                    ถัดไป: {designSteps[activeStepIndex + 1].label} →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById("design-summary")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                    className="rounded-sm bg-[#f59e0b] px-4 py-2 text-sm font-bold text-[#0b1424] hover:bg-[#d97706]"
+                  >
+                    ดูสรุปรายการวัสดุ ↓
+                  </button>
+                )}
               </div>
             </section>
-
-            {/* <CatalogCarousel
-              title="รุ่นของแผงจอ LED Module"
-              items={moduleItems}
-              sectionKey="module"
-              selectedId={selectedModule?.id ?? null}
-              onSelect={(item) => {
-                setSelectedModule(item as CatalogItem);
-              }}
-              scrollRefs={scrollRefs}
-              draggable
-            />
-
-            <CatalogCarousel
-              title="รุ่นของแม่เหล็กยึดจอ"
-              items={magnetItems}
-              sectionKey="magnet"
-              selectedId={selectedMagnet?.id ?? null}
-              onSelect={(item) => setSelectedMagnet(item as CatalogItem)}
-              scrollRefs={scrollRefs}
-            />
-
-            <CatalogCarousel
-              title="รุ่นของการ์ด Receiver"
-              items={receiverItems}
-              sectionKey="receiver"
-              selectedId={selectedReceiver?.id ?? null}
-              onSelect={(item) => setSelectedReceiver(item as CatalogItem)}
-              scrollRefs={scrollRefs}
-            />
-
-            <CatalogCarousel
-              title="ขนาดของเหล็ก"
-              items={steelOptions}
-              sectionKey="steel"
-              selectedId={selectedSteel.id}
-              onSelect={(item) => setSelectedSteel(item as SteelItem)}
-              scrollRefs={scrollRefs}
-            />
-
-            <CatalogCarousel
-              title="รุ่นของ Switching"
-              items={switchingItems}
-              sectionKey="switching"
-              selectedId={selectedSwitching?.id ?? null}
-              onSelect={(item) => setSelectedSwitching(item as CatalogItem)}
-              scrollRefs={scrollRefs}
-            />
-
-            <CatalogCarousel
-              title="รุ่นของ Processor"
-              items={processorItems}
-              sectionKey="processor"
-              selectedId={selectedProcessor?.id ?? null}
-              onSelect={(item) => setSelectedProcessor(item as CatalogItem)}
-              scrollRefs={scrollRefs}
-            />
-
-            <CatalogCarousel
-              title="รุ่นของการ์ด Sender"
-              items={senderItems}
-              sectionKey="sender"
-              selectedId={selectedSender?.id ?? null}
-              onSelect={(item) => setSelectedSender(item as CatalogItem)}
-              scrollRefs={scrollRefs}
-            /> */}
           </aside>
         </div>
 
-        <section className="rounded-sm border border-slate-200 bg-[#f8fafc] p-4 shadow-sm sm:p-5">
+        <section id="design-summary" className="scroll-mt-36 rounded-sm border border-slate-200 bg-[#f8fafc] p-4 shadow-sm sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-black text-[#0f172a]">
