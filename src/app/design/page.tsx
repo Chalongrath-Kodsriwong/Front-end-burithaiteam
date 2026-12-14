@@ -1002,6 +1002,7 @@ export default function DesignPage() {
     const rows: SummaryRow[] = [];
 
     moduleCounts.forEach((quantity, moduleId) => {
+      if (skippedSteps.includes("module")) return;
       const item = moduleLookup.get(moduleId);
       if (!item) return;
       rows.push({
@@ -1088,6 +1089,7 @@ export default function DesignPage() {
     selectedSender,
     selectedSteel,
     selectedSwitching,
+    skippedSteps,
     steelChosen,
     steelXLinearMeters,
     steelXPerPanelM,
@@ -1115,13 +1117,11 @@ export default function DesignPage() {
 
   // ต้องเลือกอุปกรณ์ให้ครบก่อนวางจอ (หมวดที่ร้านยังไม่มีสินค้าเลย ไม่บังคับ)
   const isSkipped = (key: DesignStepKey) => skippedSteps.includes(key);
-  /** กด ✕ ที่แท็บ: แผงจอ = ล้างรุ่นที่เลือก (ต้องมีแผงจอเสมอ), หมวดอื่น = ไม่เอา/เอากลับ */
+  /**
+   * กด ✕ ที่แท็บ = ไม่เอาหมวดนั้น
+   * แผงจอ: ไม่ซื้อแผงจอ แต่ยังใช้รุ่นที่เลือกคำนวณขนาด/จำนวนการ์ด (จึงไม่ล้างรุ่นที่เลือก)
+   */
   function toggleSkipStep(key: DesignStepKey) {
-    if (key === "module") {
-      setSelectedModule(null);
-      setActiveStep("module");
-      return;
-    }
     if (isSkipped(key)) {
       setSkippedSteps((prev) => prev.filter((k) => k !== key));
       setActiveStep(key);
@@ -1138,6 +1138,7 @@ export default function DesignPage() {
       setSelectedMagnet(null);
     }
     setSkippedSteps((prev) => (prev.includes(key) ? prev : [...prev, key]));
+    setActiveStep(key);
   }
   // เลือกสินค้าในหมวดที่เคยกดไม่เอา → นับว่าเอากลับมาใช้
   useEffect(() => {
@@ -1832,9 +1833,10 @@ export default function DesignPage() {
               <div role="tablist" aria-label="ขั้นตอนเลือกอุปกรณ์" className="mb-4 flex flex-wrap gap-1">
                 {designSteps.map((step, index) => {
                   const active = activeStep === step.key;
-                  const skipped = step.key !== "module" && isSkipped(step.key);
+                  const skipped = isSkipped(step.key);
                   const done = !loading && !skipped && isStepDone(step.key);
-                  const flagged = placeWarning && !done && !skipped;
+                  // แผงจอแม้กดไม่ซื้อ ก็ยังต้องเลือกรุ่นไว้คำนวณ → ถ้ายังไม่เลือกให้ขึ้นเตือน
+                  const flagged = !loading && placeWarning && !isStepDone(step.key);
                   return (
                     <div key={step.key} className="relative shrink-0 pr-1.5 pt-1.5">
                     <button
@@ -1844,7 +1846,9 @@ export default function DesignPage() {
                       onClick={() => setActiveStep(step.key)}
                       className={`flex shrink-0 items-center gap-1.5 rounded-sm border px-3 py-2 text-left text-xs font-semibold transition-colors ${
                         active
-                          ? "border-[#0b1424] bg-[#0b1424] text-white"
+                          ? `border-[#0b1424] bg-[#0b1424] text-white ${skipped ? "line-through decoration-white/70" : ""}`
+                          : flagged
+                            ? "border-red-300 bg-red-50 text-red-700 hover:border-red-400"
                           : skipped
                             ? "border-dashed border-slate-300 bg-slate-50 text-[#94a3b8] line-through"
                           : flagged
@@ -1854,7 +1858,9 @@ export default function DesignPage() {
                     >
                       <span
                         className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-black ${
-                          skipped
+                          flagged
+                            ? "bg-red-500 text-white"
+                            : skipped
                             ? "bg-slate-200 text-[#94a3b8]"
                             : done
                             ? "bg-[#16a34a] text-white"
@@ -1865,45 +1871,43 @@ export default function DesignPage() {
                                 : "bg-slate-100 text-[#64748b]"
                         }`}
                       >
-                        {skipped ? "–" : done ? "✓" : flagged ? "!" : index + 1}
+                        {flagged ? "!" : skipped ? "–" : done ? "✓" : index + 1}
                       </span>
                       {step.label}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleSkipStep(step.key)}
-                      aria-label={
-                        step.key === "module"
-                          ? "ล้างรุ่นแผงจอที่เลือก"
-                          : skipped
-                            ? `เอา ${step.label} กลับมา`
-                            : `ไม่เอา ${step.label}`
-                      }
-                      title={
-                        step.key === "module"
-                          ? "ล้างรุ่นแผงจอที่เลือก (ต้องเลือกใหม่)"
-                          : skipped
-                            ? "เอาหมวดนี้กลับมา"
-                            : "ไม่เอาหมวดนี้"
-                      }
-                      className={`absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full border text-[11px] font-black leading-none shadow-sm transition ${
-                        skipped
-                          ? "border-emerald-300 bg-white text-emerald-600 hover:bg-emerald-50"
-                          : "border-red-300 bg-white text-red-600 hover:bg-red-50"
-                      }`}
-                    >
-                      {skipped ? "↺" : "✕"}
-                    </button>
+                    {!skipped && (
+                      <button
+                        type="button"
+                        onClick={() => toggleSkipStep(step.key)}
+                        aria-label={`ไม่เอา ${step.label}`}
+                        title="ไม่เอาหมวดนี้"
+                        className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full border border-red-300 bg-white text-[11px] font-black leading-none text-red-600 shadow-sm transition hover:bg-red-50"
+                      >
+                        ✕
+                      </button>
+                    )}
                     </div>
                   );
                 })}
               </div>
 
               <div className="space-y-3 text-sm text-[#475569]">
-                {activeStep !== "module" && isSkipped(activeStep) && (
-                  <div className="rounded-sm border border-dashed border-slate-300 bg-white px-3 py-2 text-sm text-[#64748b]">
-                    คุณเลือก <b>ไม่เอา</b> หมวดนี้ — ไม่นับในรายการวัสดุ
-                    ถ้าเปลี่ยนใจ เลือกสินค้าด้านล่าง หรือกด ↺ ที่มุมแท็บ
+                {isSkipped(activeStep) && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-dashed border-slate-300 bg-white px-3 py-2 text-sm text-[#64748b]">
+                    <span>
+                      {activeStep === "module" ? (
+                        <>คุณเลือก <b>ไม่ซื้อแผงจอ</b> — ยังใช้รุ่นที่เลือกไว้คำนวณขนาดจอและจำนวนอุปกรณ์ แต่ไม่นับราคาแผงจอ</>
+                      ) : (
+                        <>คุณเลือก <b>ไม่เอา</b> หมวดนี้ — ไม่นับในรายการวัสดุ (เลือกสินค้าด้านล่างเพื่อเอากลับมาได้)</>
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleSkipStep(activeStep)}
+                      className="rounded-sm border border-slate-300 px-3 py-1 text-xs font-semibold text-[#334155] hover:border-slate-500"
+                    >
+                      เอากลับมา
+                    </button>
                   </div>
                 )}
                 {activeStep === "module" && (
