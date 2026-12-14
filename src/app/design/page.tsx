@@ -553,6 +553,8 @@ export default function DesignPage() {
   );
   // ลูกค้าต้องกดเลือกเหล็กเอง (selectedSteel มีค่าเริ่มต้นเพื่อให้โค้ดคำนวณไม่พัง)
   const [steelChosen, setSteelChosen] = useState(false);
+  // หมวดที่ลูกค้ากด ✕ "ไม่เอา" (ไม่บังคับเลือก และไม่นับในรายการวัสดุ)
+  const [skippedSteps, setSkippedSteps] = useState<string[]>([]);
 
   const [placedCells, setPlacedCells] = useState<PlacedCell[]>([]);
   const [gridSize, setGridSize] = useState({
@@ -589,6 +591,7 @@ export default function DesignPage() {
     senderId?: number;
     magnetId?: number;
     steelId?: string;
+    skipped?: string[];
     placedCells?: PlacedCell[];
   } | null>(null);
   const [boardViewportSize, setBoardViewportSize] = useState({
@@ -736,6 +739,7 @@ export default function DesignPage() {
         const restoredSteel = steelOptions.find((item) => item.id === restoredState?.steelId);
         setSelectedSteel(restoredSteel || steelOptions[0]);
         if (restoredSteel) setSteelChosen(true);
+        if (Array.isArray(restoredState?.skipped)) setSkippedSteps(restoredState.skipped);
         setPlacedCells(
           Array.isArray(restoredState?.placedCells)
             ? restoredState.placedCells
@@ -779,6 +783,7 @@ export default function DesignPage() {
         senderId: selectedSender?.id,
         magnetId: selectedMagnet?.id,
         steelId: steelChosen ? selectedSteel?.id : undefined,
+        skipped: skippedSteps,
         placedCells,
       }),
     );
@@ -793,6 +798,7 @@ export default function DesignPage() {
     selectedSwitching,
     selectedMagnet,
     steelChosen,
+    skippedSteps,
   ]);
 
   const placeAt = (row: number, col: number, moduleIdOverride?: number) => {
@@ -1052,7 +1058,7 @@ export default function DesignPage() {
       });
     }
 
-    if (estimatedSteelLinearMeters > 0) {
+    if (steelChosen && estimatedSteelLinearMeters > 0) {
       rows.push({
         key: `${selectedSteel.id}-x`,
         label: `เหล็กแกน X ${selectedSteel.name} (${steelXPieceLengthM.toLocaleString()} ม./ช่วงคาน)`,
@@ -1082,6 +1088,7 @@ export default function DesignPage() {
     selectedSender,
     selectedSteel,
     selectedSwitching,
+    steelChosen,
     steelXLinearMeters,
     steelXPerPanelM,
     steelXPieceLengthM,
@@ -1107,14 +1114,51 @@ export default function DesignPage() {
   const activeStepIndex = Math.max(0, designSteps.findIndex((step) => step.key === activeStep));
 
   // ต้องเลือกอุปกรณ์ให้ครบก่อนวางจอ (หมวดที่ร้านยังไม่มีสินค้าเลย ไม่บังคับ)
+  const isSkipped = (key: DesignStepKey) => skippedSteps.includes(key);
+  /** กด ✕ ที่แท็บ: แผงจอ = ล้างรุ่นที่เลือก (ต้องมีแผงจอเสมอ), หมวดอื่น = ไม่เอา/เอากลับ */
+  function toggleSkipStep(key: DesignStepKey) {
+    if (key === "module") {
+      setSelectedModule(null);
+      setActiveStep("module");
+      return;
+    }
+    if (isSkipped(key)) {
+      setSkippedSteps((prev) => prev.filter((k) => k !== key));
+      setActiveStep(key);
+      return;
+    }
+    if (key === "receiver") setSelectedReceiver(null);
+    if (key === "switching") setSelectedSwitching(null);
+    if (key === "control") {
+      setSelectedSender(null);
+      setSelectedProcessor(null);
+    }
+    if (key === "frame") {
+      setSteelChosen(false);
+      setSelectedMagnet(null);
+    }
+    setSkippedSteps((prev) => (prev.includes(key) ? prev : [...prev, key]));
+  }
+  // เลือกสินค้าในหมวดที่เคยกดไม่เอา → นับว่าเอากลับมาใช้
+  useEffect(() => {
+    const picked: DesignStepKey[] = [];
+    if (selectedReceiver) picked.push("receiver");
+    if (selectedSwitching) picked.push("switching");
+    if (selectedSender || selectedProcessor) picked.push("control");
+    if (steelChosen || selectedMagnet) picked.push("frame");
+    if (picked.some((k) => skippedSteps.includes(k))) {
+      setSkippedSteps((prev) => prev.filter((k) => !picked.includes(k as DesignStepKey)));
+    }
+  }, [selectedReceiver, selectedSwitching, selectedSender, selectedProcessor, steelChosen, selectedMagnet, skippedSteps]);
+
   const missingItems: { step: DesignStepKey; label: string }[] = [];
   if (!selectedModule && moduleItems.length > 0) missingItems.push({ step: "module", label: "รุ่นแผงจอ LED" });
-  if (!selectedReceiver && receiverItems.length > 0) missingItems.push({ step: "receiver", label: "การ์ด Receiver" });
-  if (!selectedSwitching && switchingItems.length > 0) missingItems.push({ step: "switching", label: "Power Supply" });
-  if (!selectedSender && senderItems.length > 0) missingItems.push({ step: "control", label: "การ์ด Sender" });
-  if (!selectedProcessor && processorItems.length > 0) missingItems.push({ step: "control", label: "Processor" });
-  if (!steelChosen) missingItems.push({ step: "frame", label: "ขนาดเหล็ก" });
-  if (!selectedMagnet && magnetItems.length > 0) missingItems.push({ step: "frame", label: "แม่เหล็กยึดจอ" });
+  if (!selectedReceiver && receiverItems.length > 0 && !isSkipped("receiver")) missingItems.push({ step: "receiver", label: "การ์ด Receiver" });
+  if (!selectedSwitching && switchingItems.length > 0 && !isSkipped("switching")) missingItems.push({ step: "switching", label: "Power Supply" });
+  if (!selectedSender && senderItems.length > 0 && !isSkipped("control")) missingItems.push({ step: "control", label: "การ์ด Sender" });
+  if (!selectedProcessor && processorItems.length > 0 && !isSkipped("control")) missingItems.push({ step: "control", label: "Processor" });
+  if (!steelChosen && !isSkipped("frame")) missingItems.push({ step: "frame", label: "ขนาดเหล็ก" });
+  if (!selectedMagnet && magnetItems.length > 0 && !isSkipped("frame")) missingItems.push({ step: "frame", label: "แม่เหล็กยึดจอ" });
   const isStepDone = (key: DesignStepKey) => !missingItems.some((m) => m.step === key);
   const [placeWarning, setPlaceWarning] = useState(false);
 
@@ -1760,6 +1804,7 @@ export default function DesignPage() {
                 {missingItems.length === 0
                   ? "✓ เลือกครบแล้ว วางแผ่นจอบนตารางได้เลย"
                   : "เลือกอุปกรณ์ให้ครบทุกขั้นก่อน แล้วจึงวางแผ่นจอบนตาราง"}
+                <span className="ml-1 text-[#94a3b8]">· ไม่ต้องการหมวดไหน กด ✕ ที่มุมแท็บ</span>
               </p>
 
               {placeWarning && missingItems.length > 0 && (
@@ -1784,14 +1829,15 @@ export default function DesignPage() {
               )}
 
               {/* แท็บขั้นตอน */}
-              <div role="tablist" aria-label="ขั้นตอนเลือกอุปกรณ์" className="mb-4 flex flex-wrap gap-1.5">
+              <div role="tablist" aria-label="ขั้นตอนเลือกอุปกรณ์" className="mb-4 flex flex-wrap gap-1">
                 {designSteps.map((step, index) => {
                   const active = activeStep === step.key;
-                  const done = !loading && isStepDone(step.key);
-                  const flagged = placeWarning && !done;
+                  const skipped = step.key !== "module" && isSkipped(step.key);
+                  const done = !loading && !skipped && isStepDone(step.key);
+                  const flagged = placeWarning && !done && !skipped;
                   return (
+                    <div key={step.key} className="relative shrink-0 pr-1.5 pt-1.5">
                     <button
-                      key={step.key}
                       type="button"
                       role="tab"
                       aria-selected={active}
@@ -1799,6 +1845,8 @@ export default function DesignPage() {
                       className={`flex shrink-0 items-center gap-1.5 rounded-sm border px-3 py-2 text-left text-xs font-semibold transition-colors ${
                         active
                           ? "border-[#0b1424] bg-[#0b1424] text-white"
+                          : skipped
+                            ? "border-dashed border-slate-300 bg-slate-50 text-[#94a3b8] line-through"
                           : flagged
                             ? "border-red-300 bg-red-50 text-red-700 hover:border-red-400"
                             : "border-slate-200 bg-white text-[#334155] hover:border-slate-400"
@@ -1806,7 +1854,9 @@ export default function DesignPage() {
                     >
                       <span
                         className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-black ${
-                          done
+                          skipped
+                            ? "bg-slate-200 text-[#94a3b8]"
+                            : done
                             ? "bg-[#16a34a] text-white"
                             : flagged
                               ? "bg-red-500 text-white"
@@ -1815,15 +1865,47 @@ export default function DesignPage() {
                                 : "bg-slate-100 text-[#64748b]"
                         }`}
                       >
-                        {done ? "✓" : flagged ? "!" : index + 1}
+                        {skipped ? "–" : done ? "✓" : flagged ? "!" : index + 1}
                       </span>
                       {step.label}
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleSkipStep(step.key)}
+                      aria-label={
+                        step.key === "module"
+                          ? "ล้างรุ่นแผงจอที่เลือก"
+                          : skipped
+                            ? `เอา ${step.label} กลับมา`
+                            : `ไม่เอา ${step.label}`
+                      }
+                      title={
+                        step.key === "module"
+                          ? "ล้างรุ่นแผงจอที่เลือก (ต้องเลือกใหม่)"
+                          : skipped
+                            ? "เอาหมวดนี้กลับมา"
+                            : "ไม่เอาหมวดนี้"
+                      }
+                      className={`absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full border text-[11px] font-black leading-none shadow-sm transition ${
+                        skipped
+                          ? "border-emerald-300 bg-white text-emerald-600 hover:bg-emerald-50"
+                          : "border-red-300 bg-white text-red-600 hover:bg-red-50"
+                      }`}
+                    >
+                      {skipped ? "↺" : "✕"}
+                    </button>
+                    </div>
                   );
                 })}
               </div>
 
               <div className="space-y-3 text-sm text-[#475569]">
+                {activeStep !== "module" && isSkipped(activeStep) && (
+                  <div className="rounded-sm border border-dashed border-slate-300 bg-white px-3 py-2 text-sm text-[#64748b]">
+                    คุณเลือก <b>ไม่เอา</b> หมวดนี้ — ไม่นับในรายการวัสดุ
+                    ถ้าเปลี่ยนใจ เลือกสินค้าด้านล่าง หรือกด ↺ ที่มุมแท็บ
+                  </div>
+                )}
                 {activeStep === "module" && (
                   <>
                 <div className="rounded-sm border border-slate-200 bg-[#ffffff] px-4 py-3 space-y-3">
@@ -2331,6 +2413,12 @@ export default function DesignPage() {
               <p className="text-sm text-[#64748b]">
                 คำนวณจากรายการที่เลือกและจำนวนแผ่นที่วางบนตารางในตอนนี้
               </p>
+              {skippedSteps.length > 0 && (
+                <p className="mt-1 text-xs text-[#94a3b8]">
+                  ไม่รวม (เลือกไม่เอา):{" "}
+                  {designSteps.filter((st) => skippedSteps.includes(st.key)).map((st) => st.label).join(", ")}
+                </p>
+              )}
             </div>
             <div className="rounded-sm border border-amber-300 bg-[#ffffff] px-5 py-3 text-right">
               <div className="text-xs uppercase tracking-[0.24em] text-[#b45309]">
