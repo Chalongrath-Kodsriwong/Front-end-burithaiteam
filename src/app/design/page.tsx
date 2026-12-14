@@ -739,7 +739,10 @@ export default function DesignPage() {
         const restoredSteel = steelOptions.find((item) => item.id === restoredState?.steelId);
         setSelectedSteel(restoredSteel || steelOptions[0]);
         if (restoredSteel) setSteelChosen(true);
-        if (Array.isArray(restoredState?.skipped)) setSkippedSteps(restoredState.skipped);
+        if (Array.isArray(restoredState?.skipped)) {
+          // เก็บเฉพาะหมวดที่ไม่เอาได้ (ค่าที่บันทึกจากเวอร์ชันก่อนอาจมีหมวดอื่น)
+          setSkippedSteps(restoredState.skipped.filter((k) => k === "control"));
+        }
         setPlacedCells(
           Array.isArray(restoredState?.placedCells)
             ? restoredState.placedCells
@@ -1002,7 +1005,6 @@ export default function DesignPage() {
     const rows: SummaryRow[] = [];
 
     moduleCounts.forEach((quantity, moduleId) => {
-      if (skippedSteps.includes("module")) return;
       const item = moduleLookup.get(moduleId);
       if (!item) return;
       rows.push({
@@ -1116,12 +1118,33 @@ export default function DesignPage() {
   const activeStepIndex = Math.max(0, designSteps.findIndex((step) => step.key === activeStep));
 
   // ต้องเลือกอุปกรณ์ให้ครบก่อนวางจอ (หมวดที่ร้านยังไม่มีสินค้าเลย ไม่บังคับ)
-  const isSkipped = (key: DesignStepKey) => skippedSteps.includes(key);
+  // หมวดที่ "ไม่เอา" ได้ มีแค่ Sender / Processor — แผงจอ, Receiver, Power Supply, เหล็ก/แม่เหล็ก ต้องเลือกเสมอ
+  const SKIPPABLE_STEPS: DesignStepKey[] = ["control"];
+  const isSkippable = (key: DesignStepKey) => SKIPPABLE_STEPS.includes(key);
+  const isSkipped = (key: DesignStepKey) => isSkippable(key) && skippedSteps.includes(key);
+  const stepHasSelection = (key: DesignStepKey) =>
+    key === "module" ? !!selectedModule
+    : key === "receiver" ? !!selectedReceiver
+    : key === "switching" ? !!selectedSwitching
+    : key === "control" ? !!(selectedSender || selectedProcessor)
+    : steelChosen || !!selectedMagnet;
   /**
-   * กด ✕ ที่แท็บ = ไม่เอาหมวดนั้น
-   * แผงจอ: ไม่ซื้อแผงจอ แต่ยังใช้รุ่นที่เลือกคำนวณขนาด/จำนวนการ์ด (จึงไม่ล้างรุ่นที่เลือก)
+   * กด ✕ ที่แท็บ
+   * - หมวดที่ต้องเลือก: ล้างตัวที่เลือกไว้ (ต้องเลือกใหม่ก่อนวางจอ)
+   * - Sender / Processor: ไม่เอาหมวดนี้
    */
   function toggleSkipStep(key: DesignStepKey) {
+    if (!isSkippable(key)) {
+      if (key === "module") setSelectedModule(null);
+      if (key === "receiver") setSelectedReceiver(null);
+      if (key === "switching") setSelectedSwitching(null);
+      if (key === "frame") {
+        setSteelChosen(false);
+        setSelectedMagnet(null);
+      }
+      setActiveStep(key);
+      return;
+    }
     if (isSkipped(key)) {
       setSkippedSteps((prev) => prev.filter((k) => k !== key));
       setActiveStep(key);
@@ -1805,7 +1828,7 @@ export default function DesignPage() {
                 {missingItems.length === 0
                   ? "✓ เลือกครบแล้ว วางแผ่นจอบนตารางได้เลย"
                   : "เลือกอุปกรณ์ให้ครบทุกขั้นก่อน แล้วจึงวางแผ่นจอบนตาราง"}
-                <span className="ml-1 text-[#94a3b8]">· ไม่ต้องการหมวดไหน กด ✕ ที่มุมแท็บ</span>
+                <span className="ml-1 text-[#94a3b8]">· แผงจอ, Receiver, Power Supply, เหล็ก/แม่เหล็ก ต้องเลือก · Sender/Processor ถ้าไม่ใช้ กด ✕</span>
               </p>
 
               {placeWarning && missingItems.length > 0 && (
@@ -1875,12 +1898,12 @@ export default function DesignPage() {
                       </span>
                       {step.label}
                     </button>
-                    {!skipped && (
+                    {!skipped && (isSkippable(step.key) || stepHasSelection(step.key)) && (
                       <button
                         type="button"
                         onClick={() => toggleSkipStep(step.key)}
-                        aria-label={`ไม่เอา ${step.label}`}
-                        title="ไม่เอาหมวดนี้"
+                        aria-label={isSkippable(step.key) ? `ไม่เอา ${step.label}` : `ล้างตัวเลือก ${step.label}`}
+                        title={isSkippable(step.key) ? "ไม่เอาหมวดนี้" : "ล้างที่เลือกไว้ (หมวดนี้ต้องเลือกก่อนวางจอ)"}
                         className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full border border-red-300 bg-white text-[11px] font-black leading-none text-red-600 shadow-sm transition hover:bg-red-50"
                       >
                         ✕
@@ -2417,10 +2440,10 @@ export default function DesignPage() {
               <p className="text-sm text-[#64748b]">
                 คำนวณจากรายการที่เลือกและจำนวนแผ่นที่วางบนตารางในตอนนี้
               </p>
-              {skippedSteps.length > 0 && (
+              {isSkipped("control") && (
                 <p className="mt-1 text-xs text-[#94a3b8]">
                   ไม่รวม (เลือกไม่เอา):{" "}
-                  {designSteps.filter((st) => skippedSteps.includes(st.key)).map((st) => st.label).join(", ")}
+                  {designSteps.filter((st) => isSkipped(st.key)).map((st) => st.label).join(", ")}
                 </p>
               )}
             </div>
