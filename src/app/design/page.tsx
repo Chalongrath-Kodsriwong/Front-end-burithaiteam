@@ -741,7 +741,7 @@ export default function DesignPage() {
         if (restoredSteel) setSteelChosen(true);
         if (Array.isArray(restoredState?.skipped)) {
           // เก็บเฉพาะหมวดที่ไม่เอาได้ (ค่าที่บันทึกจากเวอร์ชันก่อนอาจมีหมวดอื่น)
-          setSkippedSteps(restoredState.skipped.filter((k) => k === "control"));
+          setSkippedSteps(restoredState.skipped.filter((k) => SKIPPABLE_STEPS.includes(k as DesignStepKey)));
         }
         setPlacedCells(
           Array.isArray(restoredState?.placedCells)
@@ -1118,8 +1118,8 @@ export default function DesignPage() {
   const activeStepIndex = Math.max(0, designSteps.findIndex((step) => step.key === activeStep));
 
   // ต้องเลือกอุปกรณ์ให้ครบก่อนวางจอ (หมวดที่ร้านยังไม่มีสินค้าเลย ไม่บังคับ)
-  // หมวดที่ "ไม่เอา" ได้ มีแค่ Sender / Processor — แผงจอ, Receiver, Power Supply, เหล็ก/แม่เหล็ก ต้องเลือกเสมอ
-  const SKIPPABLE_STEPS: DesignStepKey[] = ["control"];
+  // ทุกหมวดต้องเลือกเสมอ (ตอนนี้ไม่มีหมวดที่ "ไม่เอา" ได้) — ✕ ที่แท็บ = ล้างตัวที่เลือก
+  const SKIPPABLE_STEPS: DesignStepKey[] = [];
   const isSkippable = (key: DesignStepKey) => SKIPPABLE_STEPS.includes(key);
   const isSkipped = (key: DesignStepKey) => isSkippable(key) && skippedSteps.includes(key);
   const stepHasSelection = (key: DesignStepKey) =>
@@ -1138,6 +1138,10 @@ export default function DesignPage() {
       if (key === "module") setSelectedModule(null);
       if (key === "receiver") setSelectedReceiver(null);
       if (key === "switching") setSelectedSwitching(null);
+      if (key === "control") {
+        setSelectedSender(null);
+        setSelectedProcessor(null);
+      }
       if (key === "frame") {
         setSteelChosen(false);
         setSelectedMagnet(null);
@@ -1828,7 +1832,7 @@ export default function DesignPage() {
                 {missingItems.length === 0
                   ? "✓ เลือกครบแล้ว วางแผ่นจอบนตารางได้เลย"
                   : "เลือกอุปกรณ์ให้ครบทุกขั้นก่อน แล้วจึงวางแผ่นจอบนตาราง"}
-                <span className="ml-1 text-[#94a3b8]">· แผงจอ, Receiver, Power Supply, เหล็ก/แม่เหล็ก ต้องเลือก · Sender/Processor ถ้าไม่ใช้ กด ✕</span>
+                <span className="ml-1 text-[#94a3b8]">· ทุกขั้นต้องเลือก · กด ✕ ที่มุมแท็บเพื่อล้างแล้วเลือกใหม่</span>
               </p>
 
               {placeWarning && missingItems.length > 0 && (
