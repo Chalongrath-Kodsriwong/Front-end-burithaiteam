@@ -177,42 +177,37 @@ export default function Home() {
               </a>
             </p>
           </div>
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-800">
+          <div className="flex w-full flex-col items-center gap-3">
             {heroSlides.length > 0 ? (
-              heroSlides.map((h, i) => (
-                <div
-                  key={h.src}
-                  className={`absolute inset-0 transition-opacity duration-1000 ${i === slide ? "opacity-100" : "opacity-0"}`}
-                  aria-hidden={i !== slide}
-                >
-                  <Image src={h.src} alt="" aria-hidden fill sizes="(min-width: 1024px) 600px, 100vw" className="scale-110 object-cover opacity-50 blur-2xl" unoptimized />
-                  <Image
+              <div className="grid w-full place-items-center">
+                {heroSlides.map((h, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={h.src}
                     src={h.src}
                     alt={h.name}
-                    fill
-                    sizes="(min-width: 1024px) 600px, 100vw"
-                    className="object-contain"
-                    unoptimized
-                    priority={i === 0}
+                    aria-hidden={i !== slide}
+                    fetchPriority={i === 0 ? "high" : "auto"}
+                    className={`col-start-1 row-start-1 h-auto max-h-[440px] w-auto max-w-full rounded-xl shadow-2xl shadow-black/40 transition-opacity duration-1000 sm:max-h-[520px] ${i === slide ? "opacity-100" : "pointer-events-none opacity-0"}`}
                   />
-                </div>
-              ))
+                ))}
+              </div>
             ) : (
-              <Image src="/image/logo_black.jpg" alt="BuriThaiTeam" fill className="object-cover opacity-60" priority />
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-800">
+                <Image src="/image/logo_black.jpg" alt="BuriThaiTeam" fill className="object-cover opacity-60" priority />
+              </div>
             )}
             {heroSlides.length > 1 && (
-              <div className="absolute inset-x-0 bottom-0 flex justify-end p-3">
-                  <div className="flex shrink-0 gap-1.5 rounded-full bg-black/40 px-2.5 py-1.5">
-                    {heroSlides.map((_, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        aria-label={`ภาพที่ ${i + 1}`}
-                        onClick={() => setSlide(i)}
-                        className={`h-1.5 rounded-full transition-all duration-500 ${i === slide ? "w-6 bg-[#f5b800]" : "w-1.5 bg-white/50 hover:bg-white"}`}
-                      />
-                    ))}
-                  </div>
+              <div className="flex gap-1.5">
+                {heroSlides.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`ภาพที่ ${i + 1}`}
+                    onClick={() => setSlide(i)}
+                    className={`h-1.5 rounded-full transition-all duration-500 ${i === slide ? "w-6 bg-[#f5b800]" : "w-1.5 bg-white/40 hover:bg-white"}`}
+                  />
+                ))}
               </div>
             )}
           </div>
