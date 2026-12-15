@@ -6,8 +6,8 @@
  * Processor บางรุ่น (เช่น MVP300) ไม่มีการ์ดส่งในตัว ลูกค้าต้องซื้อการ์ดส่งเพิ่ม
  * แต่หลายคนไม่รู้ว่าต้องใช้ตัวไหน แถบนี้เลยโชว์การ์ดส่งที่ร้านมี + การ์ดรับยี่ห้อเดียวกัน
  *
- * จับคู่อัตโนมัติ ไม่ต้องตั้งค่าใน management:
- *  - โชว์เฉพาะสินค้าหมวด Processor ที่ชื่อมีคำว่า "ไม่รวมการ์ดส่ง"
+ * เปิด/ปิดจากหน้า management > แก้ไขสินค้า > "การ์ดส่ง (Sender card)"
+ *  - โชว์เฉพาะสินค้าที่ตั้งว่า "ไม่มีการ์ดส่ง — ต้องซื้อเพิ่ม" (needs_sender_card)
  *  - การ์ดส่ง = ทุกสินค้าในหมวด Sender card ที่เปิดขาย
  *  - การ์ดรับ = สินค้าหมวด Receiver card ที่ยี่ห้อตรงกับการ์ดส่ง (ระบบเดียวกัน)
  *  เพิ่มการ์ดส่งยี่ห้อใหม่ในร้าน → ขึ้นในแถบนี้เองทันที
@@ -25,9 +25,7 @@ export const PAIRING_ANCHOR_ID = "use-together";
 const COMMON_SYSTEMS = ["NovaStar", "Linsn", "Colorlight", "Huidu", "Kystar", "Mooncell"];
 
 export function needsSenderCard(product: any): boolean {
-  const category = String(product?.category?.name ?? "");
-  const name = String(product?.name ?? "");
-  return /processor/i.test(category) && name.includes("ไม่รวมการ์ดส่ง");
+  return product?.needs_sender_card === true;
 }
 
 function normalizeProducts(json: any) {
