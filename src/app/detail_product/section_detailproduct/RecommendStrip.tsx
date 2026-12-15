@@ -21,6 +21,7 @@ type Rule = {
   brand_mode: "all" | "same" | "pick";
   brands: string[];
   exclude_ids: number[];
+  featured_ids?: number[];
   category?: { name?: string | null };
 };
 
@@ -70,6 +71,12 @@ export default function RecommendStrip({ product }: { product: any }) {
           if (r.brand_mode === "same") return norm(p.brand) === norm(product?.brand);
           if (r.brand_mode === "pick") return r.brands.some((b) => norm(b) === norm(p.brand));
           return true;
+        })
+        // ตัวที่ร้านตั้ง "★ แนะนำ" ขึ้นก่อน
+        .sort((a: any, b: any) => {
+          const fa = r.featured_ids?.includes(a.id_products) ? 0 : 1;
+          const fb = r.featured_ids?.includes(b.id_products) ? 0 : 1;
+          return fa - fb;
         }),
       }))
       .filter((g) => g.items.length > 0);
@@ -107,12 +114,22 @@ export default function RecommendStrip({ product }: { product: any }) {
               const id = p.id_products ?? p.id;
               const price = minPrice(p);
               const img = p.images?.[0]?.url || "/image/logo_white.jpeg";
+              const featured = !!g.rule.featured_ids?.includes(id);
               return (
                 <Link
                   key={id}
                   href={`/detail_product/${id}`}
-                  className="group flex w-44 shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-amber-400 hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)] sm:w-auto"
+                  className={`group relative flex w-44 shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-white transition sm:w-auto ${
+                    featured
+                      ? "border-2 border-amber-400 shadow-[0_6px_20px_rgba(245,158,11,0.18)] hover:shadow-[0_10px_28px_rgba(245,158,11,0.28)]"
+                      : "border border-slate-200 hover:border-amber-400 hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+                  }`}
                 >
+                  {featured && (
+                    <span className="absolute left-0 top-0 z-10 rounded-br-lg bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-[#0b1424]">
+                      ★ แนะนำ
+                    </span>
+                  )}
                   <img
                     src={img}
                     alt={p.name}
