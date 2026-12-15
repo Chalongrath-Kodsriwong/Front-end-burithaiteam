@@ -12,6 +12,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { extractFinitePrices, isSellableProduct } from "@/app/utils/productVisibility";
+import { PAIRING_ANCHOR_ID } from "./PairingStrip";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
@@ -86,7 +87,10 @@ export default function RecommendStrip({ product }: { product: any }) {
 
   // กรอบเดียว หัวข้อใหญ่ "แนะนำซื้อคู่กัน" แล้วแบ่งเป็นหมวดย่อยเรียงลงมา แต่ละหมวดมีหัวข้อชัด
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.05)] sm:p-6">
+    <section
+      id={PAIRING_ANCHOR_ID}
+      className="scroll-mt-40 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.05)] sm:p-6 lg:scroll-mt-32"
+    >
       <div className="mb-5 flex items-start gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b1424] text-amber-400">
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

@@ -8,7 +8,6 @@ import DetailOfProductShort from "../section_detailproduct/detailOfproductShort"
 import DetailOfProductFull from "../section_detailproduct/detailOfproductFull";
 import ImageProduct from "../section_detailproduct/ImageProduct";
 import SimilarProduct from "../section_detailproduct/similar_product";
-import PairingStrip, { needsSenderCard } from "../section_detailproduct/PairingStrip";
 import RecommendStrip, { hasRecommendations } from "../section_detailproduct/RecommendStrip";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
@@ -103,13 +102,8 @@ export default function ProductDetailClient({ id }: ProductDetailClientProps) {
           <DetailOfProductShort product={product} />
         </div>
       </div>
-      {needsSenderCard(product) && (
-        <div className="mt-12">
-          <PairingStrip product={product} />
-        </div>
-      )}
       {hasRecommendations(product) && (
-        <div className="mt-8">
+        <div className="mt-12">
           <RecommendStrip product={product} />
         </div>
       )}

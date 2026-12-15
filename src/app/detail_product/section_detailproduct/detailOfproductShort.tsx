@@ -9,6 +9,7 @@ import { SiLine } from "react-icons/si";
 import { useCart } from "@/app/context/CartContext";
 import ProductDownloads from "./ProductDownloads";
 import { PairingHint, needsSenderCard } from "./PairingStrip";
+import { hasRecommendations } from "./RecommendStrip";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
@@ -364,7 +365,7 @@ export default function DetailOfProductShort({ product }: any) {
       </div>
 
       {/* Processor ที่ไม่มีการ์ดส่งในตัว — บอกเบาๆ แล้วพาลงไปแถบ "ใช้คู่กันกับเครื่องนี้" */}
-      {needsSenderCard(product) && <PairingHint />}
+      {needsSenderCard(product) && hasRecommendations(product) && <PairingHint />}
 
       {/* Variants */}
       {hasVisibleVariant && (
