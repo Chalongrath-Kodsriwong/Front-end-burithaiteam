@@ -58,13 +58,19 @@ export function PairingHint() {
         e.preventDefault();
         document.getElementById(PAIRING_ANCHOR_ID)?.scrollIntoView({ behavior: "smooth", block: "start" });
       }}
-      className="-mt-3 mb-5 flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-500 hover:border-slate-300"
+      className="group -mt-2 mb-5 flex items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 transition hover:border-amber-400 hover:bg-amber-100"
     >
-      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-sky-600" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M7 12l5 5 5-5M12 4v13" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <span>
-        ต้องใช้การ์ดส่ง · <span className="text-sky-700">ดูการ์ดที่ใช้คู่กันได้</span>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-400 text-[#0b1424]">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <rect x="3" y="7" width="18" height="10" rx="1.5" />
+          <path d="M7 7V4M12 7V4M17 7V4M7 11h4" strokeLinecap="round" />
+        </svg>
+      </span>
+      <span className="min-w-0 flex-1 leading-snug">
+        <span className="block text-sm font-bold text-slate-900">เครื่องนี้ต้องใช้การ์ดส่งเพิ่ม</span>
+        <span className="block text-sm font-semibold text-amber-700 group-hover:underline">
+          ดูการ์ดที่ใช้คู่กันได้ ↓
+        </span>
       </span>
     </a>
   );
@@ -120,17 +126,29 @@ export default function PairingStrip({ product }: { product: any }) {
   const missing = system !== "all" && shown.length === 0;
 
   const chipCls = (on: boolean) =>
-    `rounded-full border px-3 py-1 text-xs transition ${
-      on ? "border-sky-600 bg-sky-50 text-sky-700" : "border-slate-200 text-slate-500 hover:border-slate-300"
+    `rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+      on
+        ? "border-[#0b1424] bg-[#0b1424] text-white"
+        : "border-amber-200 bg-white text-slate-600 hover:border-amber-400"
     }`;
 
   return (
-    <section id={PAIRING_ANCHOR_ID} className="scroll-mt-40 lg:scroll-mt-28">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h3 className="text-xl font-bold tracking-tight text-slate-900">ใช้คู่กันกับเครื่องนี้</h3>
-          <p className="text-sm text-slate-500">
-            เครื่องนี้ไม่มีการ์ดส่งในตัว เลือกการ์ดให้ตรงกับระบบจอของคุณ (ดูยี่ห้อได้จากการ์ดรับหลังจอ)
+    <section
+      id={PAIRING_ANCHOR_ID}
+      className="scroll-mt-40 rounded-2xl border border-amber-300 bg-gradient-to-b from-amber-50 to-white p-4 shadow-[0_8px_30px_rgba(180,83,9,0.08)] sm:p-6 lg:scroll-mt-32"
+    >
+      <div className="mb-4 flex items-start gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-[#0b1424]">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="10" rx="1.5" />
+            <path d="M7 7V4M12 7V4M17 7V4M7 11h4" strokeLinecap="round" />
+          </svg>
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">ใช้คู่กันกับเครื่องนี้</h3>
+          <p className="text-sm text-slate-600">
+            เครื่องนี้<span className="font-semibold text-slate-900">ไม่มีการ์ดส่งในตัว</span> ต้องซื้อการ์ดส่งเพิ่ม 1 ใบ
+            เลือกให้ตรงกับระบบจอของคุณ (ดูยี่ห้อได้จากการ์ดรับหลังจอ)
           </p>
         </div>
       </div>
@@ -156,28 +174,46 @@ export default function PairingStrip({ product }: { product: any }) {
             <Link
               key={id}
               href={`/detail_product/${id}`}
-              className="group flex w-44 shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)] sm:w-auto"
+              className={`group relative flex w-48 shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-white transition sm:w-auto ${
+                isSender
+                  ? "border-2 border-amber-400 shadow-[0_6px_20px_rgba(245,158,11,0.18)] hover:shadow-[0_10px_28px_rgba(245,158,11,0.28)]"
+                  : "border border-slate-200 hover:border-slate-300 hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+              }`}
             >
+              {isSender && (
+                <span className="absolute left-0 top-0 z-10 rounded-br-lg bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-[#0b1424]">
+                  ★ แนะนำ · ต้องใช้คู่กัน
+                </span>
+              )}
               <img
                 src={img}
                 alt={p.name}
-                className="aspect-[4/3] w-full border-b border-slate-100 object-contain p-3"
+                className="aspect-[4/3] w-full border-b border-slate-100 object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).src = "/image/logo_white.jpeg";
                 }}
               />
               <div className="flex flex-1 flex-col gap-1 p-3">
-                <span className="w-fit rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700">
-                  {isSender ? "การ์ดส่ง" : "การ์ดรับ"} · {p.brand}
+                <span
+                  className={`w-fit rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    isSender ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {isSender ? "การ์ดส่ง" : "การ์ดรับ (ใช้คู่กันได้)"} · {p.brand}
                 </span>
                 <h4 className="line-clamp-2 text-xs font-semibold leading-snug text-slate-900 sm:text-sm">{p.name}</h4>
                 {price != null && (
-                  <p className="mt-auto pt-1 text-sm font-bold text-slate-900">฿ {price.toLocaleString()}</p>
+                  <p className={`mt-auto pt-1 font-bold text-slate-900 ${isSender ? "text-lg" : "text-sm"}`}>
+                    ฿ {price.toLocaleString()}
+                  </p>
                 )}
                 {isSender && price != null && basePrice != null && (
-                  <p className="text-[11px] text-slate-500">
+                  <p className="w-fit rounded-md bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-800">
                     รวมกับเครื่องนี้ ฿ {(price + basePrice).toLocaleString()}
                   </p>
+                )}
+                {isSender && (
+                  <span className="btn-gold mt-2 flex h-9 items-center justify-center text-sm">ดูและสั่งซื้อ</span>
                 )}
               </div>
             </Link>
@@ -185,8 +221,8 @@ export default function PairingStrip({ product }: { product: any }) {
         })}
 
         {(missing || system === "all") && (
-          <div className="flex w-44 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 p-4 text-center sm:w-auto">
-            <p className="text-sm text-slate-600">
+          <div className="flex w-48 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-amber-300 bg-white/70 p-4 text-center sm:w-auto">
+            <p className="text-sm font-semibold text-slate-700">
               {missing ? `การ์ด ${system} ยังไม่มีในร้าน` : "ใช้ระบบอื่น หรือไม่แน่ใจ?"}
             </p>
             <p className="text-[11px] text-slate-500">ถ่ายรูปการ์ดรับหลังจอส่งมา ร้านช่วยดูให้</p>
