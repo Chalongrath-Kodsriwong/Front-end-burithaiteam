@@ -77,28 +77,30 @@ export default function RecommendStrip({ product }: { product: any }) {
 
   if (!loaded || groups.length === 0) return null;
 
-  // แยกเป็นกล่องละหมวด เรียงลงมา มีหัวข้อบอกชัดว่าเป็นอุปกรณ์อะไร
+  // กรอบเดียว หัวข้อใหญ่ "แนะนำซื้อคู่กัน" แล้วแบ่งเป็นหมวดย่อยเรียงลงมา แต่ละหมวดมีหัวข้อชัด
   return (
-    <div className="space-y-6">
+    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.05)] sm:p-6">
+      <div className="mb-5 flex items-start gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b1424] text-amber-400">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" strokeLinecap="round" />
+            <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" strokeLinecap="round" />
+          </svg>
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">แนะนำซื้อคู่กัน</h3>
+          <p className="text-sm text-slate-600">อุปกรณ์ที่ใช้ร่วมกับสินค้านี้ได้ ร้านคัดมาให้แล้ว</p>
+        </div>
+      </div>
+
+      <div className="divide-y divide-slate-100">
       {groups.map((g) => (
-        <section
-          key={g.rule.id}
-          className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.05)] sm:p-6"
-        >
-          <div className="mb-4 flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b1424] text-amber-400">
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" strokeLinecap="round" />
-                <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" strokeLinecap="round" />
-              </svg>
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">แนะนำซื้อคู่กัน</p>
-              <h3 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                {g.title} <span className="text-base font-semibold text-slate-400">({g.items.length})</span>
-              </h3>
-            </div>
-          </div>
+        <div key={g.rule.id} className="py-5 first:pt-0 last:pb-0">
+          <h4 className="mb-3 flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
+            <span className="h-5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+            {g.title}
+            <span className="text-sm font-semibold text-slate-400">({g.items.length})</span>
+          </h4>
 
           <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
             {g.items.map((p: any) => {
@@ -135,8 +137,9 @@ export default function RecommendStrip({ product }: { product: any }) {
               );
             })}
           </div>
-        </section>
+        </div>
       ))}
-    </div>
+      </div>
+    </section>
   );
 }
