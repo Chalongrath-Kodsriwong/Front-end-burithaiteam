@@ -111,7 +111,7 @@ export default function Home() {
       .catch(() => {});
   }, []);
 
-  const heroSlides = projects.flatMap((p) => (p.url ?? []).slice(0, 2).map((src) => ({ src, name: p.name }))).slice(0, 6);
+  const heroSlides = banners.map((src, i) => ({ src, name: `แบนเนอร์ ${i + 1}` }));
 
   useEffect(() => {
     if (heroSlides.length < 2) return;
@@ -185,12 +185,13 @@ export default function Home() {
                   className={`absolute inset-0 transition-opacity duration-1000 ${i === slide ? "opacity-100" : "opacity-0"}`}
                   aria-hidden={i !== slide}
                 >
+                  <Image src={h.src} alt="" aria-hidden fill sizes="(min-width: 1024px) 600px, 100vw" className="scale-110 object-cover opacity-50 blur-2xl" unoptimized />
                   <Image
                     src={h.src}
                     alt={h.name}
                     fill
                     sizes="(min-width: 1024px) 600px, 100vw"
-                    className={`object-cover ${i === slide ? "kenburns" : ""}`}
+                    className="object-contain"
                     unoptimized
                     priority={i === 0}
                   />
@@ -199,11 +200,9 @@ export default function Home() {
             ) : (
               <Image src="/image/logo_black.jpg" alt="BuriThaiTeam" fill className="object-cover opacity-60" priority />
             )}
-            {heroSlides[slide] && (
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/75 to-transparent p-4 pt-10 text-sm text-white">
-                <span className="line-clamp-1">{heroSlides[slide].name}</span>
-                {heroSlides.length > 1 && (
-                  <div className="flex shrink-0 gap-1.5">
+            {heroSlides.length > 1 && (
+              <div className="absolute inset-x-0 bottom-0 flex justify-end p-3">
+                  <div className="flex shrink-0 gap-1.5 rounded-full bg-black/40 px-2.5 py-1.5">
                     {heroSlides.map((_, i) => (
                       <button
                         key={i}
@@ -214,7 +213,6 @@ export default function Home() {
                       />
                     ))}
                   </div>
-                )}
               </div>
             )}
           </div>
