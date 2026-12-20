@@ -40,6 +40,8 @@ type CatalogItem = {
   pixelWidth?: number;
   pixelHeight?: number;
   maxPixels?: number;
+  /** Processor: false = มีการ์ดส่งในตัว (All in One) ไม่ต้องเลือกการ์ด Sender */
+  needsSenderCard?: boolean;
 };
 
 type SteelItem = {
@@ -668,6 +670,7 @@ export default function DesignPage() {
               if (!r.ok) return;
               const dj = await r.json();
               const detail = dj?.data ?? dj;
+              if (typeof detail?.needs_sender_card === "boolean") item.needsSenderCard = detail.needs_sender_card;
               const prices: number[] = [];
               for (const v of detail?.variants ?? []) {
                 for (const inv of (v?.inventories ?? []) as ApiInventory[]) {
@@ -913,7 +916,14 @@ export default function DesignPage() {
       : 0;
   const estimatedProcessorCount =
     totalModuleCount > 0 && selectedProcessor ? 1 : 0;
-  const estimatedSenderCount = totalModuleCount > 0 && selectedSender ? 1 : 0;
+  // Processor ที่มีการ์ดส่งในตัว (All in One) ไม่ต้องใช้การ์ด Sender แยก (ไม่รู้ข้อมูล = ถือว่าต้องใช้)
+  const processorNeedsSender = !!selectedProcessor && selectedProcessor.needsSenderCard !== false;
+  const estimatedSenderCount =
+    totalModuleCount > 0 && selectedSender && processorNeedsSender ? 1 : 0;
+  // เปลี่ยนไปเลือก Processor แบบ All in One → ล้างการ์ด Sender ที่เคยเลือกไว้
+  useEffect(() => {
+    if (selectedProcessor && !processorNeedsSender) setSelectedSender(null);
+  }, [selectedProcessor, processorNeedsSender]);
   const selectedModuleWidthMm = selectedModule?.widthMm ?? 320;
   const selectedModuleHeightMm = selectedModule?.heightMm ?? 160;
   const moduleAspectRatio = selectedModuleWidthMm / selectedModuleHeightMm;
@@ -1111,7 +1121,7 @@ export default function DesignPage() {
     { key: "module", label: "แผงจอ" },
     { key: "receiver", label: "การ์ด Receiver" },
     { key: "switching", label: "Power Supply" },
-    { key: "control", label: "Sender / Processor" },
+    { key: "control", label: "Processor / Sender" },
     { key: "frame", label: "เหล็ก / แม่เหล็ก" },
   ];
   const [activeStep, setActiveStep] = useState<DesignStepKey>("module");
@@ -1126,7 +1136,7 @@ export default function DesignPage() {
     key === "module" ? !!selectedModule
     : key === "receiver" ? !!selectedReceiver
     : key === "switching" ? !!selectedSwitching
-    : key === "control" ? !!(selectedSender || selectedProcessor)
+    : key === "control" ? !!selectedProcessor
     : steelChosen || !!selectedMagnet;
   /**
    * กด ✕ ที่แท็บ
@@ -1183,8 +1193,8 @@ export default function DesignPage() {
   if (!selectedModule && moduleItems.length > 0) missingItems.push({ step: "module", label: "รุ่นแผงจอ LED" });
   if (!selectedReceiver && receiverItems.length > 0 && !isSkipped("receiver")) missingItems.push({ step: "receiver", label: "การ์ด Receiver" });
   if (!selectedSwitching && switchingItems.length > 0 && !isSkipped("switching")) missingItems.push({ step: "switching", label: "Power Supply" });
-  if (!selectedSender && senderItems.length > 0 && !isSkipped("control")) missingItems.push({ step: "control", label: "การ์ด Sender" });
   if (!selectedProcessor && processorItems.length > 0 && !isSkipped("control")) missingItems.push({ step: "control", label: "Processor" });
+  if (processorNeedsSender && !selectedSender && senderItems.length > 0 && !isSkipped("control")) missingItems.push({ step: "control", label: "การ์ด Sender" });
   if (!steelChosen && !isSkipped("frame")) missingItems.push({ step: "frame", label: "ขนาดเหล็ก" });
   if (!selectedMagnet && magnetItems.length > 0 && !isSkipped("frame")) missingItems.push({ step: "frame", label: "แม่เหล็กยึดจอ" });
   const isStepDone = (key: DesignStepKey) => !missingItems.some((m) => m.step === key);
@@ -2288,23 +2298,14 @@ export default function DesignPage() {
                       {selectedProcessor.name}
                     </div>
                   )}
-                  {selectedSender && (
+                  {selectedSender && processorNeedsSender && (
                     <div className="text-sm text-[#334155]">
                       <span className="text-[#64748b]">รุ่น Sender: </span>
                       {selectedSender.name}
                     </div>
                   )}
                   <CatalogCarousel
-                    title="รุ่นของการ์ด Sender"
-                    items={senderItems}
-                    sectionKey="sender"
-                    selectedId={selectedSender?.id ?? null}
-                    onSelect={(item) => setSelectedSender(item as CatalogItem)}
-                    scrollRefs={scrollRefs}
-                  />
-
-                  <CatalogCarousel
-                    title="รุ่นของ Processor"
+                    title="1. เลือกรุ่น Processor"
                     items={processorItems}
                     sectionKey="processor"
                     selectedId={selectedProcessor?.id ?? null}
@@ -2313,6 +2314,29 @@ export default function DesignPage() {
                     }
                     scrollRefs={scrollRefs}
                   />
+
+                  {!selectedProcessor && senderItems.length > 0 && (
+                    <div className="rounded-sm border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs text-[#64748b]">
+                      เลือก Processor ก่อน แล้วระบบจะบอกว่าต้องใช้การ์ด Sender เพิ่มหรือไม่
+                    </div>
+                  )}
+                  {selectedProcessor && !processorNeedsSender && (
+                    <div className="rounded-sm border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+                      ✓ รุ่นนี้เป็น All in One มีการ์ดส่งในตัวแล้ว ไม่ต้องเลือกการ์ด Sender เพิ่ม
+                    </div>
+                  )}
+                  {selectedProcessor && processorNeedsSender && (
+                    <>
+                  <CatalogCarousel
+                    title="2. เลือกการ์ด Sender (รุ่นนี้ต้องใช้เพิ่ม)"
+                    items={senderItems}
+                    sectionKey="sender"
+                    selectedId={selectedSender?.id ?? null}
+                    onSelect={(item) => setSelectedSender(item as CatalogItem)}
+                    scrollRefs={scrollRefs}
+                  />
+                    </>
+                  )}
                 </div>
                   </>
                 )}
