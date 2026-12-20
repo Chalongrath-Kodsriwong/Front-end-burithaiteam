@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { notFound } from "next/navigation";
+
 import ProductDetailClient from "./ProductDetailClient";
 import { buildProductJsonLd } from "@/lib/productJsonLd";
 
@@ -15,12 +17,17 @@ type PageProps = {
 };
 
 
-async function fetchProductForMetadata(id: string) {
+// ใช้แยก "ไม่มีสินค้านี้จริงๆ" ออกจาก "backend ล่มชั่วคราว" (อย่างหลังไม่ควรตอบ 404)
+const NOT_FOUND = { __notFound: true } as const;
+
+async function fetchProductForMetadata(id: string): Promise<any> {
   try {
     const res = await fetch(`${BACKEND_API_URL}/api/products/${id}`, {
       cache: "no-store",
     });
 
+    // สินค้าที่ซ่อนไว้ / ไม่มีอยู่จริง → backend ตอบ 404 → ให้หน้าเว็บตอบ 404 ด้วย
+    if (res.status === 404 || res.status === 400) return NOT_FOUND;
     if (!res.ok) return null;
 
     const result = await res.json();
@@ -88,7 +95,9 @@ function extractPriceText(product: any) {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const product = await fetchProductForMetadata(id);
+  const fetched = await fetchProductForMetadata(id);
+  if (fetched === NOT_FOUND) notFound();
+  const product = fetched;
 
   const productUrl = `${SITE_URL}/detail_product/${id}`;
   const ogImageUrl = `${SITE_URL}/detail_product/${id}/opengraph-image?v=2`;
@@ -167,6 +176,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   // ใช้ตัวดึงข้อมูลตัวเดียวกับที่ metadata ใช้ Next จะรวบ request ให้เอง
   // ไม่ได้ยิง backend เพิ่มอีกรอบ
   const product = await fetchProductForMetadata(id);
+  if (product === NOT_FOUND) notFound();
   const jsonLd = product ? buildProductJsonLd(product, id) : null;
 
   return (
