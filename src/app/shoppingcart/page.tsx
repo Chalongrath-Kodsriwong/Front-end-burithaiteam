@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import DisplayItemCart from "../shoppingcart/section_shoppingcart/displayItemCart";
+import CartSuggestions from "./section_shoppingcart/CartSuggestions";
 import Normalproducts from "../components/section_page/Normalproducts";
 import { Link } from "lucide-react";
 import { fetchAuthSession } from "@/app/utils/authClient";
@@ -62,6 +63,10 @@ export default function ShoppingCartPage() {
     <>
       <div className="max-w-7xl mx-auto px-4 py-10">
         <DisplayItemCart />
+      </div>
+      {/* ลืมซื้ออันนี้มั้ย? — จาก "แนะนำซื้อคู่กัน" ของสินค้าในตะกร้า */}
+      <div className="max-w-7xl mx-auto px-4">
+        <CartSuggestions />
       </div>
       <div className="max-w-7xl mx-auto px-4 py-10">
         <Normalproducts />

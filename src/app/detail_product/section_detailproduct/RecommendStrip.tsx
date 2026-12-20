@@ -39,12 +39,44 @@ function normalizeProducts(json: any) {
   return [];
 }
 
+/**
+ * คำนวณสินค้าที่จะแนะนำตามกฎใน management — ใช้ทั้งหน้าสินค้าและหน้าตะกร้า
+ * all = รายการสินค้าที่ขายได้ (จาก /api/products)
+ */
+export function buildRecommendGroups(product: any, all: any[]) {
+  const rules: Rule[] = product?.recommendations ?? [];
+  const self = product?.id_products;
+  return rules
+    .map((r) => ({
+      rule: r,
+      title: r.category?.name ?? "",
+      items: all
+        .filter((p) => {
+          if (p.id_category !== r.category_id || p.id_products === self) return false;
+          if (r.exclude_ids?.includes(p.id_products)) return false;
+          if (r.brand_mode === "same") return norm(p.brand) === norm(product?.brand);
+          if (r.brand_mode === "pick") return r.brands.some((b) => norm(b) === norm(p.brand));
+          return true;
+        })
+        // ตัวที่ร้านตั้ง "★ แนะนำ" ขึ้นก่อน
+        .sort((a: any, b: any) => {
+          const fa = r.featured_ids?.includes(a.id_products) ? 0 : 1;
+          const fb = r.featured_ids?.includes(b.id_products) ? 0 : 1;
+          return fa - fb;
+        }),
+    }))
+    .filter((g) => g.items.length > 0);
+}
+
+export function normalizeProductList(json: any) {
+  return normalizeProducts(json);
+}
+
 export function hasRecommendations(product: any): boolean {
   return Array.isArray(product?.recommendations) && product.recommendations.length > 0;
 }
 
 export default function RecommendStrip({ product }: { product: any }) {
-  const rules: Rule[] = product?.recommendations ?? [];
   const [all, setAll] = useState<any[]>([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -60,28 +92,7 @@ export default function RecommendStrip({ product }: { product: any }) {
     };
   }, []);
 
-  const groups = useMemo(() => {
-    const self = product?.id_products;
-    return rules
-      .map((r) => ({
-        rule: r,
-        title: r.category?.name ?? "",
-        items: all.filter((p) => {
-          if (p.id_category !== r.category_id || p.id_products === self) return false;
-          if (r.exclude_ids?.includes(p.id_products)) return false;
-          if (r.brand_mode === "same") return norm(p.brand) === norm(product?.brand);
-          if (r.brand_mode === "pick") return r.brands.some((b) => norm(b) === norm(p.brand));
-          return true;
-        })
-        // ตัวที่ร้านตั้ง "★ แนะนำ" ขึ้นก่อน
-        .sort((a: any, b: any) => {
-          const fa = r.featured_ids?.includes(a.id_products) ? 0 : 1;
-          const fb = r.featured_ids?.includes(b.id_products) ? 0 : 1;
-          return fa - fb;
-        }),
-      }))
-      .filter((g) => g.items.length > 0);
-  }, [rules, all, product]);
+  const groups = useMemo(() => buildRecommendGroups(product, all), [all, product]);
 
   if (!loaded || groups.length === 0) return null;
 
