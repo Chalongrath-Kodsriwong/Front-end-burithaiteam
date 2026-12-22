@@ -157,10 +157,10 @@ export default function Home() {
                 เลือกซื้อสินค้า
               </Link>
               <Link
-                href="/contact"
+                href="/rental"
                 className="inline-flex h-[52px] items-center justify-center rounded-lg border border-slate-500 px-7 font-semibold text-white transition-colors hover:border-white"
               >
-                ติดต่องานติดตั้ง/เช่าจอ
+                เช่าจอ LED
               </Link>
               <Link
                 href="/design"

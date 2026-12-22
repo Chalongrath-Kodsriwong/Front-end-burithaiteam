@@ -8,6 +8,7 @@ const columns = [
     links: [
       { label: "สินค้าทั้งหมด", href: "/product" },
       { label: "ออกแบบจอ LED", href: "/design" },
+      { label: "เช่าจอ LED", href: "/rental" },
       { label: "รายการโปรด", href: "/wishlist" },
     ],
   },

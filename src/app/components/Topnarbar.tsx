@@ -16,6 +16,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 const navItems = [
   { label: "สินค้า", href: "/product" },
   { label: "ออกแบบจอ LED", href: "/design" },
+  { label: "เช่าจอ LED", href: "/rental" },
   { label: "เกี่ยวกับเรา", href: "/about" },
   { label: "ติดต่อ", href: "/contact" },
 ];
