@@ -3,17 +3,20 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CheckCircle2, LoaderCircle, MonitorPlay, Phone } from "lucide-react";
+import { Building2, Check, CheckCircle2, LoaderCircle, MonitorPlay, Phone, Sun } from "lucide-react";
 import { fetchWithTimeout } from "@/app/utils/fetchWithTimeout";
 import type { AchievementItem } from "@/types/Achievement";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "";
 
+type Place = "indoor" | "outdoor";
+
 type RentalPackage = {
   id: number;
   name: string;
   description: string;
-  environment: "indoor" | "outdoor" | "both";
+  environment: Place | "both";
+  pixel_pitch: string;
   width_m: number | null;
   height_m: number | null;
   price_per_day: number | null;
@@ -21,7 +24,15 @@ type RentalPackage = {
   image_url: string | null;
 };
 
-const ENV = { indoor: "ในร่ม", outdoor: "กลางแจ้ง", both: "ในร่มและกลางแจ้ง" } as const;
+const PLACES = [
+  { key: "indoor", name: "Indoor", hint: "ในอาคาร ห้องประชุม ฮอลล์", Icon: Building2 },
+  { key: "outdoor", name: "Outdoor", hint: "กลางแจ้ง ลานงาน เวทีคอนเสิร์ต", Icon: Sun },
+] as const;
+/** ชื่อเรียกต้องตรงกับ Management (client/src/app/rental/components/api.ts) */
+const PITCHES = [
+  { key: "P2.604", name: "คมชัดพิเศษ", hint: "ภาพละเอียด เหมาะกับงานที่คนดูอยู่ใกล้จอ เช่น งานประชุม" },
+  { key: "P3.91", name: "คมชัดมาตรฐาน", hint: "คุ้มค่า เหมาะกับเวทีและงานที่คนดูจากระยะไกล" },
+];
 const EVENT_TYPES = ["คอนเสิร์ต / งานดนตรี", "งานประชุม / สัมมนา", "งานแต่งงาน / งานเลี้ยง", "งานแสดงสินค้า / เปิดตัวสินค้า", "งานวัด / งานเทศกาล", "งานกีฬา", "อื่นๆ"];
 const EMPTY = {
   start_date: "", end_date: "", event_type: "", province: "", venue: "",
@@ -38,6 +49,8 @@ const label = "block text-sm font-medium text-slate-700";
 export default function RentalClient() {
   const [packages, setPackages] = useState<RentalPackage[]>([]);
   const [works, setWorks] = useState<AchievementItem[]>([]);
+  const [place, setPlace] = useState<Place>("indoor");
+  const [pitch, setPitch] = useState("");
   const [packageId, setPackageId] = useState<number | null>(null);
   const [form, setForm] = useState(EMPTY);
   const [today, setToday] = useState("");
@@ -68,9 +81,34 @@ export default function RentalClient() {
   const set = (key: keyof typeof EMPTY, value: string) => setForm((f) => ({ ...f, [key]: value }));
   const scrollToForm = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-  const choosePackage = (p: RentalPackage) => {
+  // แพ็กเกจของหัวข้อที่เลือก ใช้ทั้งการ์ดและช่องเลือกในฟอร์ม
+  const inPlace = packages.filter((p) => p.environment === place || p.environment === "both");
+  const pitches = PITCHES.filter((t) => inPlace.some((p) => p.pixel_pitch === t.key));
+  const shown = pitch ? inPlace.filter((p) => p.pixel_pitch === pitch) : inPlace;
+
+  const changePlace = (next: Place) => {
+    if (next === place) return;
+    setPlace(next);
+    setPitch("");
+    // แพ็กเกจที่เลือกไว้ไม่มีในหัวข้อใหม่ ล้างทั้งแพ็กเกจและขนาดที่เติมให้
+    const old = packages.find((p) => p.id === packageId);
+    if (old && old.environment !== "both") {
+      setPackageId(null);
+      setForm((f) =>
+        f.width_m === (old.width_m?.toString() ?? "") && f.height_m === (old.height_m?.toString() ?? "")
+          ? { ...f, width_m: "", height_m: "" }
+          : f
+      );
+    }
+  };
+
+  const selectPackage = (p: RentalPackage) => {
     setPackageId(p.id);
     setForm((f) => ({ ...f, width_m: p.width_m?.toString() ?? f.width_m, height_m: p.height_m?.toString() ?? f.height_m }));
+  };
+
+  const choosePackage = (p: RentalPackage) => {
+    selectPackage(p);
     setDoneId(null);
     scrollToForm();
   };
@@ -83,7 +121,7 @@ export default function RentalClient() {
     try {
       const res = await fetchWithTimeout(
         `${API}/api/rental/requests`,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, package_id: packageId }) },
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, environment: place, package_id: packageId }) },
         20_000
       );
       const json = await res.json().catch(() => null);
@@ -126,8 +164,57 @@ export default function RentalClient() {
         <section className="mx-auto max-w-7xl px-4 pt-14 md:px-8 md:pt-20">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">แพ็กเกจจอเช่า</h2>
           <p className="mt-1.5 text-slate-600">ราคาจริงขึ้นกับสถานที่และจำนวนวัน ขนาดอื่นสอบถามได้</p>
-          <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {packages.map((p) => (
+
+          <div role="group" aria-label="พื้นที่จัดงาน" className="mt-7 grid grid-cols-2 gap-3 sm:gap-5">
+            {PLACES.map(({ key, name, hint, Icon }) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={place === key}
+                onClick={() => changePlace(key)}
+                className={`flex flex-col items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors sm:flex-row sm:items-center sm:gap-5 sm:p-6 ${
+                  place === key ? "border-[#f5b800] bg-[#0b1424] text-white" : "border-slate-200 bg-white text-slate-900 hover:border-slate-400"
+                }`}
+              >
+                <Icon className={`h-8 w-8 shrink-0 sm:h-10 sm:w-10 ${place === key ? "text-[#f5b800]" : "text-slate-400"}`} strokeWidth={1.6} />
+                <span>
+                  <span className="block text-xl font-bold sm:text-2xl">{name}</span>
+                  <span className={`mt-0.5 block text-sm ${place === key ? "text-slate-300" : "text-slate-600"}`}>{hint}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* มีรุ่นเดียวก็ไม่ต้องให้เลือก (ตอนนี้ Outdoor มีแค่ P3.91) */}
+          {pitches.length > 1 && (
+            <div className="mt-6">
+              <div role="group" aria-label="ความคมชัด" className="flex flex-wrap items-center gap-2">
+                <span className="mr-1 w-full text-sm font-medium text-slate-700 sm:w-auto">ความคมชัด</span>
+                {[{ key: "", name: "ทั้งหมด" }, ...pitches].map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    aria-pressed={pitch === t.key}
+                    onClick={() => setPitch(t.key)}
+                    className={`h-11 rounded-full border px-4 text-sm font-medium transition-colors ${
+                      pitch === t.key ? "border-[#0b1424] bg-[#0b1424] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"
+                    }`}
+                  >
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+              {pitch && <p className="mt-3 text-sm text-slate-600">{pitches.find((t) => t.key === pitch)?.hint}</p>}
+            </div>
+          )}
+
+          {shown.length === 0 && (
+            <p className="mt-6 rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-600">
+              ยังไม่มีแพ็กเกจในหัวข้อนี้ กรอกฟอร์มด้านล่างเพื่อขอราคาได้เลย
+            </p>
+          )}
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((p) => (
               <article key={p.id} className={`flex flex-col overflow-hidden rounded-xl border bg-white ${packageId === p.id ? "border-[#f5b800] ring-2 ring-[#f5b800]/40" : "border-slate-200"}`}>
                 <div className="relative aspect-[16/9] bg-slate-100">
                   {p.image_url ? (
@@ -137,10 +224,15 @@ export default function RentalClient() {
                   )}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
+                  {p.pixel_pitch && (
+                    <p className="mb-2 text-sm font-semibold text-[#b45309]">
+                      {[PITCHES.find((t) => t.key === p.pixel_pitch)?.name, p.pixel_pitch].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
                   <h3 className="text-lg font-semibold text-slate-900">{p.name}</h3>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {p.width_m && p.height_m ? `กว้าง ${p.width_m} x สูง ${p.height_m} ม. · ` : ""}{ENV[p.environment]}
-                  </p>
+                  {p.width_m && p.height_m && (
+                    <p className="mt-1 text-sm text-slate-600">กว้าง {p.width_m} x สูง {p.height_m} ม.</p>
+                  )}
                   {p.description && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600">{p.description}</p>}
                   {p.includes.length > 0 && (
                     <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
@@ -186,12 +278,26 @@ export default function RentalClient() {
         ) : (
           <form onSubmit={submit} className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
             <div className="grid gap-5 sm:grid-cols-2">
-              {packages.length > 0 && (
-                <label className={`${label} sm:col-span-2`}>
+              <label className={`${label} ${inPlace.length ? "" : "sm:col-span-2"}`}>พื้นที่จัดงาน *
+                <select className={input} value={place} onChange={(e) => changePlace(e.target.value as Place)}>
+                  <option value="indoor">Indoor ในอาคาร</option>
+                  <option value="outdoor">Outdoor กลางแจ้ง</option>
+                </select>
+              </label>
+              {inPlace.length > 0 && (
+                <label className={label}>
                   แพ็กเกจ
-                  <select className={input} value={packageId ?? ""} onChange={(e) => setPackageId(e.target.value ? Number(e.target.value) : null)}>
+                  <select
+                    className={input}
+                    value={packageId ?? ""}
+                    onChange={(e) => {
+                      const p = inPlace.find((i) => i.id === Number(e.target.value));
+                      if (p) selectPackage(p);
+                      else setPackageId(null);
+                    }}
+                  >
                     <option value="">ยังไม่เลือก ให้ทีมงานแนะนำ</option>
-                    {packages.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    {inPlace.map((p) => <option key={p.id} value={p.id}>{p.pixel_pitch ? `${p.pixel_pitch} ` : ""}{p.name}</option>)}
                   </select>
                 </label>
               )}
