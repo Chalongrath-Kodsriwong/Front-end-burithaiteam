@@ -3,9 +3,10 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Building2, Check, CheckCircle2, LoaderCircle, MonitorPlay, Phone, Sun } from "lucide-react";
+import { Building2, Check, CheckCircle2, LoaderCircle, MonitorPlay, Phone, Sun, X } from "lucide-react";
 import { fetchWithTimeout } from "@/app/utils/fetchWithTimeout";
 import type { AchievementItem } from "@/types/Achievement";
+import ProvinceInput from "./ProvinceInput";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "";
 
@@ -51,6 +52,8 @@ export default function RentalClient() {
   const [works, setWorks] = useState<AchievementItem[]>([]);
   const [place, setPlace] = useState<Place>("indoor");
   const [pitch, setPitch] = useState("");
+  /** รุ่นจอที่เลือกในฟอร์ม ว่าง = ให้ทีมงานแนะนำ (คนละตัวกับปุ่มกรองการ์ดด้านบน) */
+  const [formPitch, setFormPitch] = useState("");
   const [packageId, setPackageId] = useState<number | null>(null);
   const [form, setForm] = useState(EMPTY);
   const [today, setToday] = useState("");
@@ -86,29 +89,30 @@ export default function RentalClient() {
   const pitches = PITCHES.filter((t) => inPlace.some((p) => p.pixel_pitch === t.key));
   const shown = pitch ? inPlace.filter((p) => p.pixel_pitch === pitch) : inPlace;
 
+  const chosen = packages.find((p) => p.id === packageId) ?? null;
+  // โหลดแพ็กเกจไม่ได้ก็ยังเลือกรุ่นจอได้
+  const formPitches = packages.length ? pitches : PITCHES;
+
   const changePlace = (next: Place) => {
     if (next === place) return;
     setPlace(next);
     setPitch("");
-    // แพ็กเกจที่เลือกไว้ไม่มีในหัวข้อใหม่ ล้างทั้งแพ็กเกจและขนาดที่เติมให้
-    const old = packages.find((p) => p.id === packageId);
-    if (old && old.environment !== "both") {
-      setPackageId(null);
-      setForm((f) =>
-        f.width_m === (old.width_m?.toString() ?? "") && f.height_m === (old.height_m?.toString() ?? "")
-          ? { ...f, width_m: "", height_m: "" }
-          : f
-      );
+    // สิ่งที่เลือกไว้ไม่มีในหัวข้อใหม่ ให้ล้างออก
+    if (chosen && chosen.environment !== "both") setPackageId(null);
+    if (!packages.some((p) => p.pixel_pitch === formPitch && (p.environment === next || p.environment === "both"))) {
+      setFormPitch("");
     }
   };
 
-  const selectPackage = (p: RentalPackage) => {
-    setPackageId(p.id);
-    setForm((f) => ({ ...f, width_m: p.width_m?.toString() ?? f.width_m, height_m: p.height_m?.toString() ?? f.height_m }));
+  const changeFormPitch = (next: string) => {
+    setFormPitch(next);
+    if (chosen && chosen.pixel_pitch !== next) setPackageId(null);
   };
 
+  // กดแพ็กเกจ = เติมพื้นที่กับรุ่นจอให้ ส่วนขนาดจอลูกค้ากรอกเอง
   const choosePackage = (p: RentalPackage) => {
-    selectPackage(p);
+    setPackageId(p.id);
+    setFormPitch(p.pixel_pitch);
     setDoneId(null);
     scrollToForm();
   };
@@ -121,13 +125,14 @@ export default function RentalClient() {
     try {
       const res = await fetchWithTimeout(
         `${API}/api/rental/requests`,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, environment: place, package_id: packageId }) },
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, environment: place, pixel_pitch: formPitch, package_id: packageId }) },
         20_000
       );
       const json = await res.json().catch(() => null);
       if (!res.ok) throw new Error(json?.message || "ส่งคำขอไม่สำเร็จ กรุณาลองใหม่");
       setDoneId(json.data.id);
       setForm(EMPTY);
+      setFormPitch("");
       setPackageId(null);
       scrollToForm();
     } catch (err) {
@@ -278,29 +283,26 @@ export default function RentalClient() {
         ) : (
           <form onSubmit={submit} className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
             <div className="grid gap-5 sm:grid-cols-2">
-              <label className={`${label} ${inPlace.length ? "" : "sm:col-span-2"}`}>พื้นที่จัดงาน *
+              {chosen && (
+                <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-100 py-1.5 pl-4 pr-1.5 text-sm text-slate-700 sm:col-span-2">
+                  <span>แพ็กเกจที่สนใจ: <strong className="font-semibold text-slate-900">{chosen.name}</strong></span>
+                  <button type="button" aria-label="เอาแพ็กเกจออก" onClick={() => setPackageId(null)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 hover:text-slate-900">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+              <label className={label}>พื้นที่จัดงาน *
                 <select className={input} value={place} onChange={(e) => changePlace(e.target.value as Place)}>
                   <option value="indoor">Indoor ในอาคาร</option>
                   <option value="outdoor">Outdoor กลางแจ้ง</option>
                 </select>
               </label>
-              {inPlace.length > 0 && (
-                <label className={label}>
-                  แพ็กเกจ
-                  <select
-                    className={input}
-                    value={packageId ?? ""}
-                    onChange={(e) => {
-                      const p = inPlace.find((i) => i.id === Number(e.target.value));
-                      if (p) selectPackage(p);
-                      else setPackageId(null);
-                    }}
-                  >
-                    <option value="">ยังไม่เลือก ให้ทีมงานแนะนำ</option>
-                    {inPlace.map((p) => <option key={p.id} value={p.id}>{p.pixel_pitch ? `${p.pixel_pitch} ` : ""}{p.name}</option>)}
-                  </select>
-                </label>
-              )}
+              <label className={label}>รุ่นจอ (ไม่บังคับ)
+                <select className={input} value={formPitch} onChange={(e) => changeFormPitch(e.target.value)}>
+                  <option value="">ไม่แน่ใจ ให้ทีมงานแนะนำ</option>
+                  {formPitches.map((t) => <option key={t.key} value={t.key}>{t.name} ({t.key})</option>)}
+                </select>
+              </label>
               <label className={label}>วันเริ่มงาน *
                 <input className={input} type="date" required min={today} value={form.start_date} onChange={(e) => setForm((f) => ({ ...f, start_date: e.target.value, end_date: !f.end_date || f.end_date < e.target.value ? e.target.value : f.end_date }))} />
               </label>
@@ -313,17 +315,18 @@ export default function RentalClient() {
                   {EVENT_TYPES.map((t) => <option key={t}>{t}</option>)}
                 </select>
               </label>
-              <label className={label}>จังหวัดที่จัดงาน *
-                <input className={input} required maxLength={80} autoComplete="address-level1" value={form.province} onChange={(e) => set("province", e.target.value)} />
-              </label>
+              <div>
+                <label htmlFor="rental-province" className={label}>จังหวัดที่จัดงาน *</label>
+                <ProvinceInput id="rental-province" className={input} value={form.province} onChange={(v) => set("province", v)} />
+              </div>
               <label className={`${label} sm:col-span-2`}>สถานที่จัดงาน
                 <input className={input} maxLength={200} placeholder="เช่น ชื่อโรงแรม หอประชุม หรือลานกลางแจ้ง" value={form.venue} onChange={(e) => set("venue", e.target.value)} />
               </label>
               <label className={label}>จอกว้าง (เมตร)
-                <input className={input} type="number" inputMode="decimal" min={0.1} max={100} step="any" value={form.width_m} onChange={(e) => set("width_m", e.target.value)} />
+                <input className={input} type="number" inputMode="decimal" min={0.1} max={100} step="any" placeholder={chosen?.width_m ? `แพ็กเกจนี้กว้าง ${chosen.width_m}` : "ไม่แน่ใจ เว้นว่างได้"} value={form.width_m} onChange={(e) => set("width_m", e.target.value)} />
               </label>
               <label className={label}>จอสูง (เมตร)
-                <input className={input} type="number" inputMode="decimal" min={0.1} max={100} step="any" value={form.height_m} onChange={(e) => set("height_m", e.target.value)} />
+                <input className={input} type="number" inputMode="decimal" min={0.1} max={100} step="any" placeholder={chosen?.height_m ? `แพ็กเกจนี้สูง ${chosen.height_m}` : "ไม่แน่ใจ เว้นว่างได้"} value={form.height_m} onChange={(e) => set("height_m", e.target.value)} />
               </label>
               <label className={label}>ชื่อผู้ติดต่อ *
                 <input className={input} required maxLength={100} autoComplete="name" value={form.name} onChange={(e) => set("name", e.target.value)} />
